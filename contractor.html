@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>작업 지시 확인 — 청량리역 요진 와이시티</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --surface-2: #ffffff;
+    --page-plane: #f6f6f3;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --gridline: #e1e0d9;
+    --border: rgba(11,11,11,0.10);
+    --good: #0ca30c; --good-bg: #e3f6e3; --good-text: #0a6e0a;
+    --info: #2a78d6; --info-bg: #e3edfb; --info-text: #1c5cab;
+    --neutral-bg: #f0efec; --neutral-text: #6b6a65;
+    --accent: #eda100; --accent-bg: #fdf0d6; --accent-text: #7a5200;
+    --danger: #d6422a; --danger-bg: #fbe6e1; --danger-text: #a3301c;
+    --brand: #6a4fd6; --brand-bg: #ece7fb; --brand-text: #4c35a8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page-plane); color: var(--text-primary); }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 80px; }
+
+  #loginScreen { min-height: 100vh; display:flex; align-items:center; justify-content:center; padding: 20px; }
+  .login-box { background: var(--surface-2); border:1px solid var(--border); border-radius: 16px; padding: 32px 28px; width: 100%; max-width: 320px; text-align:center; box-shadow: 0 20px 45px rgba(0,0,0,.06); }
+  .login-box h1 { font-size: 16px; margin: 0 0 4px; }
+  .login-box p { font-size: 12px; color: var(--text-muted); margin: 0 0 18px; }
+  .pin-display { font-size: 26px; font-weight: 800; letter-spacing: 10px; min-height: 34px; margin-bottom: 16px; }
+  .pin-display.empty { color: var(--text-muted); font-size: 20px; letter-spacing: 2px; }
+  .pin-pad { display:grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+  .co-search {
+    width:100%; padding:13px 14px; border-radius:10px; border:1px solid var(--gridline);
+    background: var(--page-plane); font-size:16px; font-family:inherit; margin-bottom:10px;
+    color: var(--text-primary);
+  }
+  .co-list { max-height: 46vh; overflow-y:auto; display:flex; flex-direction:column; gap:7px; }
+  .co-item {
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    padding:15px 16px; border-radius:11px; border:1px solid var(--gridline);
+    background: var(--page-plane); color: var(--text-primary);
+    font-size:16px; font-weight:700; font-family:inherit; cursor:pointer;
+  }
+  .co-item:active { background: var(--gridline); }
+  .co-item .trade {
+    margin-left:auto; font-size:12px; font-weight:600; color: var(--text-muted);
+    background: var(--surface-1); border:1px solid var(--gridline);
+    padding:3px 9px; border-radius:999px; flex:none;
+  }
+  .co-item .arrow { color: var(--text-muted); font-weight:400; }
+  .co-loading, .co-empty { color: var(--text-muted); font-size:14px; padding:18px 4px; text-align:center; }
+  .login-error { color: var(--danger-text); font-size: 12.5px; min-height: 16px; margin-bottom: 4px; }
+  .login-box button.confirm { width:100%; padding: 12px; border-radius: 10px; border:none; background: var(--brand); color:#fff; font-size: 14px; font-weight:800; cursor:pointer; margin-top: 4px; }
+
+  .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom: 16px; }
+  .topbar h1 { font-size: 16px; margin:0; }
+  .topbar .sub { font-size: 11.5px; color: var(--text-muted); }
+  .btn { padding: 8px 14px; border-radius: 9px; border:1px solid var(--border); background: var(--surface-2); font-size: 12.5px; font-weight:700; cursor:pointer; color: var(--text-primary); }
+
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 14px; }
+  .chip { padding: 7px 13px; border-radius:999px; font-size:12px; border:1px solid var(--border); background: var(--surface-1); color: var(--text-secondary); cursor:pointer; }
+  .chip.active { background: var(--text-primary); color:#fff; border-color: var(--text-primary); }
+
+  .work-item { display:flex; gap:12px; align-items:center; background: var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; cursor:pointer; }
+  .work-item .thumb { width:52px; height:52px; border-radius:8px; background: linear-gradient(135deg,#d9d6cd,#c7c3b6); flex-shrink:0; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .work-item .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .work-item .info { flex:1; min-width:0; }
+  .work-item .ho { font-size:13.5px; font-weight:800; }
+  .work-item .task { font-size:12px; color: var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .work-item.cancelled { opacity:.6; }
+  .work-item.cancelled .thumb { filter:grayscale(1); }
+  .detail-row, .modal h2 { overflow-wrap:anywhere; word-break:break-word; }
+  .badge { display:inline-block; font-size:10px; font-weight:800; padding:4px 9px; border-radius:999px; margin-top:4px; }
+  .empty-state { text-align:center; padding: 50px 20px; color: var(--text-muted); font-size:13px; }
+  .loading-note { font-size:12.5px; color: var(--text-muted); text-align:center; padding: 30px; }
+
+  .overlay { position:fixed; inset:0; background: rgba(11,11,11,.45); display:none; align-items:flex-start; justify-content:center; padding: 24px 12px; overflow-y:auto; z-index: 100; }
+  .overlay.active { display:flex; }
+  .modal { background: var(--surface-2); border-radius: 16px; width: 100%; max-width: 440px; padding: 22px; margin-top: 6px; position:relative; }
+  .modal h2 { font-size: 15px; margin: 0 0 14px; }
+  .close-x { position:absolute; top:14px; right:18px; cursor:pointer; color: var(--text-muted); font-size:18px; background:none; border:none; }
+  .detail-row { font-size: 12.5px; margin-bottom: 8px; line-height:1.6; }
+  .detail-row b { color: var(--text-secondary); }
+  .req-photos { display:flex; gap:8px; overflow-x:auto; margin: 10px 0; }
+  .req-photos img { width:100px; height:100px; object-fit:cover; border-radius:8px; border:1px solid var(--gridline); flex-shrink:0; }
+  .photo-failed {
+    width:100px; height:100px; flex-shrink:0; display:flex; flex-direction:column; gap:4px;
+    align-items:center; justify-content:center; text-align:center; padding:6px;
+    font-size:10.5px; color:var(--text-muted); background: var(--page-plane);
+    border:1px solid var(--gridline); border-radius:8px;
+  }
+  .photo-failed a { color: var(--info-text); }
+  .photo-failed.sm { width:100%; height:100%; font-size:9px; gap:0; padding:2px; background:transparent; border:none; border-radius:0; }
+
+  /* ---- 도면 위치 표시 ---- */
+  .plan-box { position:relative; border:1px solid var(--gridline); border-radius:10px;
+              overflow:hidden; background:var(--page-plane); margin:10px 0; }
+  .plan-box img { display:block; width:100%; }
+  .plan-pin { position:absolute; width:24px; height:24px; margin-left:-12px; margin-top:-24px; pointer-events:none; }
+  .plan-pin .p-dot { width:24px; height:24px; border-radius:50% 50% 50% 0; transform:rotate(-45deg);
+                     background:var(--danger); border:2px solid #fff; box-shadow:0 2px 5px rgba(0,0,0,.35); }
+  .plan-pin .p-num { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+                     color:#fff; font-size:11px; font-weight:800; }
+  .plan-none { padding:22px 14px; text-align:center; font-size:12px; color:var(--text-muted); line-height:1.7; }
+
+  .plan-rgn { position:absolute; border:2.5px solid var(--danger); background:rgba(214,66,42,.16);
+              border-radius:3px; pointer-events:none; }
+  .plan-rgn.preview { border-style:dashed; }
+  .plan-rgn .r-num { position:absolute; top:-10px; left:-10px; width:19px; height:19px; border-radius:50%;
+                     background:var(--danger); color:#fff; font-size:10.5px; font-weight:800;
+                     display:flex; align-items:center; justify-content:center; border:2px solid #fff; }
+  .plan-box.pickable { cursor:crosshair; touch-action:none; user-select:none; }
+  .plan-zoom-btn { position:absolute; right:8px; bottom:8px; padding:6px 11px; border-radius:999px;
+                   border:1px solid rgba(0,0,0,.15); background:rgba(255,255,255,.94);
+                   font-size:11.5px; font-weight:700; cursor:pointer; font-family:inherit; z-index:2; }
+  .plan-zoom { position:fixed; inset:0; background:rgba(0,0,0,.9); display:none;
+               align-items:center; justify-content:center; z-index:300; padding:16px; }
+  .plan-zoom.open { display:flex; }
+  .plan-zoom-inner { max-width:100%; max-height:100%; overflow:auto; -webkit-overflow-scrolling:touch; }
+  .plan-zoom-stage { position:relative; display:inline-block; }
+  .plan-zoom-stage img { display:block; max-width:none; width:min(1400px, 92vw); background:#fff; border-radius:4px; }
+
+  .plan-zoom-tools { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:302;
+                     display:flex; gap:6px; align-items:center; background:rgba(255,255,255,.95);
+                     border-radius:999px; padding:6px 10px; max-width:92vw; flex-wrap:wrap;
+                     justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,.3); }
+  .plan-zoom-tools .zbtn { padding:6px 12px; border-radius:999px; border:1px solid var(--border);
+                           background:var(--surface-1); font-size:12px; font-weight:700;
+                           cursor:pointer; font-family:inherit; color:var(--text-primary); }
+  .plan-zoom-tools .zbtn[aria-pressed="true"] { background:var(--text-primary); color:#fff;
+                                                border-color:var(--text-primary); }
+  .plan-zoom-tools .zsep { width:1px; height:18px; background:var(--gridline); }
+  .plan-zoom-tools .zcount { font-size:11.5px; color:var(--text-muted); font-weight:700; padding:0 4px; }
+  .plan-zoom-inner { padding-top:52px; }
+  .plan-zoom-stage.drawing { cursor:crosshair; touch-action:none; user-select:none; }
+  .plan-zoom-close { position:fixed; top:16px; right:18px; width:38px; height:38px; border-radius:999px;
+                     background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.35);
+                     color:#fff; font-size:17px; cursor:pointer; z-index:301; }
+  .plan-hint { font-size:11.5px; color:var(--text-muted); margin-top:2px; line-height:1.65; }
+
+  .field { margin-bottom: 12px; }
+  .field label { display:block; font-size: 11.5px; color: var(--text-muted); font-weight:700; margin-bottom:5px; }
+  .field textarea { width:100%; padding: 9px 11px; border-radius:8px; border:1px solid var(--border); font-size:13px; font-family:inherit; min-height:60px; background: var(--surface-1); }
+  .dropzone { border:1.5px dashed var(--border); border-radius:10px; padding:16px; text-align:center; font-size:12px; color:var(--text-muted); cursor:pointer; background: var(--surface-1); }
+  .dropzone input { display:none; }
+  .photo-preview { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .photo-preview img { width: 52px; height:52px; object-fit:cover; border-radius:6px; border:1px solid var(--border); }
+  .btn-primary { width:100%; padding:12px; border-radius:9px; font-size:13.5px; font-weight:800; border:none; cursor:pointer; background: var(--brand); color:#fff; margin-top: 10px; }
+  .status-note { font-size:12.5px; padding:10px 12px; border-radius:9px; background: var(--accent-bg); color: var(--accent-text); margin-bottom:10px; }
+  .status-note.good { background: var(--good-bg); color: var(--good-text); }
+
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background: var(--text-primary); color:#fff; padding:11px 20px; border-radius:999px; font-size:13px; z-index:200; display:none; max-width: 90vw; text-align:center; }
+
+  .sys-banner { position:fixed; top:0; left:0; right:0; z-index:400; padding:11px 16px;
+                font-size:13px; line-height:1.65; text-align:center; display:none; }
+  .sys-banner.show { display:block; }
+  .sys-banner.warn { background:var(--accent); color:#1a1200; }
+  .sys-banner.err  { background:var(--danger); color:#fff; }
+  .sys-banner b { font-weight:800; }
+  .sys-banner code { background:rgba(0,0,0,.12); padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+<div class="sys-banner" id="sysBanner"></div>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <h1>업체 작업 확인</h1>
+    <p>청량리역 요진 와이시티 · <b>본인 업체</b>를 눌러주세요</p>
+    <div class="login-error" id="loginError"></div>
+    <input type="text" id="coSearch" class="co-search" placeholder="업체 이름으로 찾기" autocomplete="off">
+    <div class="co-list" id="coList">
+      <div class="co-loading">업체 목록 불러오는 중…</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="mainScreen" style="display:none;">
+  <div class="topbar">
+    <div>
+      <h1 id="companyTitle">업체 작업 목록</h1>
+      <div class="sub">청량리역 요진 와이시티</div>
+    </div>
+    <button class="btn" onclick="logout()">로그아웃</button>
+  </div>
+
+  <div class="filters">
+    <span class="chip active" data-status="__all" onclick="setFilter('__all')">전체</span>
+    <span class="chip" data-status="진행중" onclick="setFilter('진행중')">진행중</span>
+    <span class="chip" data-status="완료확인대기" onclick="setFilter('완료확인대기')">확인대기</span>
+    <span class="chip" data-status="완료" onclick="setFilter('완료')">완료</span>
+    <span class="chip" data-status="취소됨" onclick="setFilter('취소됨')">취소됨</span>
+  </div>
+
+  <div id="workList"></div>
+  <div id="workEmpty" class="empty-state" style="display:none;">배정된 작업이 없습니다.</div>
+  <div id="workLoading" class="loading-note">불러오는 중...</div>
+</div>
+
+<div class="overlay" id="detailOverlay">
+  <div class="modal">
+    <button class="close-x" onclick="closeModal()">✕</button>
+    <h2 id="d_title"></h2>
+    <div id="d_body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="settings.js"></script>
+<script>
+/* =========================================================
+   설정은 같은 폴더의 settings.js 에서 읽어옵니다.
+   이 파일(HTML)은 업데이트 때 그냥 덮어쓰시면 되고,
+   주소는 config.js 에만 한 번 넣어두면 됩니다.
+   ========================================================= */
+const CFG = window.AS_CONFIG || {};
+// config.js 에 실제 주소가 들어있을 때만 그걸 쓰고,
+// 아니면 바로 아래 줄에 직접 넣은 주소를 씁니다. (자리표시자는 무시)
+const CFG_URL = (CFG.apiUrl && CFG.apiUrl.indexOf('PASTE_YOUR') < 0) ? CFG.apiUrl : '';
+const API_URL = CFG_URL || 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+// config.js 에 넣어도 되고, 바로 아래 줄을 직접 고쳐도 됩니다. 둘 다 됩니다.
+const API_READY = API_URL.indexOf('PASTE_YOUR') < 0;
+const SCHEMA_EXPECTED = 4;      // 이 화면이 기대하는 서버 버전
+
+const STATUS_COLORS = {
+  '등록됨': { bg: 'var(--neutral-bg)', text: 'var(--neutral-text)' },
+  '진행중': { bg: 'var(--info-bg)', text: 'var(--info-text)' },
+  '완료확인대기': { bg: 'var(--accent-bg)', text: 'var(--accent-text)' },
+  '완료': { bg: 'var(--good-bg)', text: 'var(--good-text)' },
+  '취소됨': { bg: 'var(--danger-bg)', text: 'var(--danger-text)' },
+};
+
+let companyName = '';
+let myIssues = [];
+let currentFilter = '__all';
+let pendingReportPhotos = [];
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+}
+
+/* ---------- 설정·버전 안내 배너 ---------- */
+// 흔한 실수 두 가지를 화면이 스스로 알려줍니다.
+//  1) config.js 에 주소를 안 넣음   2) Code.gs 를 새 버전으로 재배포 안 함
+function showBanner(kind, html) {
+  const el = document.getElementById('sysBanner');
+  if (!el) return;
+  el.className = 'sys-banner show ' + kind;
+  el.innerHTML = html;
+  document.body.style.paddingTop = el.offsetHeight + 'px';
+}
+
+let schemaWarned = false;
+function checkServerVersion(res) {
+  if (schemaWarned || !res || typeof res.v === 'undefined') return;
+  if (Number(res.v) < SCHEMA_EXPECTED) {
+    schemaWarned = true;
+    showBanner('warn',
+      '⚠️ <b>서버가 아직 예전 버전입니다 (v' + res.v + ' → v' + SCHEMA_EXPECTED + ' 필요).</b> ' +
+      'Apps Script에서 <code>배포 → 배포 관리 → 연필 → 새 버전 → 배포</code> 를 해주세요. ' +
+      '그전까지는 새 기능이 저장되지 않습니다.');
+  }
+}
+
+if (!API_READY) {
+  showBanner('err',
+    '⛔ <b>접속 주소가 아직 안 들어갔습니다.</b><br>' +
+    '같은 폴더의 <b>settings.js</b> 를 메모장으로 열어서 <code>apiUrl</code> 에 ' +
+    'Apps Script 웹 앱 주소를 붙여넣고 다시 올려주세요. (주소는 /exec 로 끝납니다)');
+}
+
+function apiGet(params) {
+  const qs = new URLSearchParams(params).toString();
+  return fetch(API_URL + '?' + qs).then(r => r.json()).then(res => { checkServerVersion(res); return res; });
+}
+function apiPost(action, body) {
+  return fetch(API_URL + '?action=' + encodeURIComponent(action), {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  }).then(r => r.json()).then(res => { checkServerVersion(res); return res; });
+}
+
+/* ---------- 업체 고르기 (비밀번호 없음) ---------- */
+/* 서버가 업체 이름으로 걸러서 그 업체 작업만 보내줍니다.
+   그래서 목록에서 골라도 남의 업체 작업은 화면에 오지 않습니다. */
+
+let companyList = [];
+
+function loadCompanies() {
+  const host = document.getElementById('coList');
+  apiGet({ action: 'listCompanies' }).then(res => {
+    if (!res.ok || !res.companies || !res.companies.length) {
+      host.innerHTML = '<div class="co-empty">' +
+        (res.error ? escapeHtml(res.error) : '등록된 업체가 없습니다. 관리팀에 문의해주세요.') +
+        '</div>';
+      return;
+    }
+    companyList = res.companies;
+    renderCompanies('');
+    tryAutoLogin();
+  }).catch(() => {
+    host.innerHTML = '<div class="co-empty">업체 목록을 불러오지 못했습니다.<br>잠시 후 새로고침해주세요.</div>';
+  });
+}
+
+function renderCompanies(q) {
+  const host = document.getElementById('coList');
+  const key = String(q || '').trim();
+  const list = key ? companyList.filter(c => String(c.name).indexOf(key) >= 0) : companyList;
+  if (!list.length) {
+    host.innerHTML = '<div class="co-empty">"' + escapeHtml(key) + '" 로 찾은 업체가 없습니다.</div>';
+    return;
+  }
+  host.innerHTML = list.map(c =>
+    '<button type="button" class="co-item" data-name="' + escapeAttr(c.name) + '">' +
+    escapeHtml(c.name) +
+    (c.trade ? '<span class="trade">' + escapeHtml(c.trade) + '</span>' : '<span class="trade"></span>') +
+    '<span class="arrow">›</span></button>'
+  ).join('');
+  host.querySelectorAll('.co-item').forEach(b => {
+    b.addEventListener('click', () => enterAs(b.dataset.name));
+  });
+}
+
+let autoLoginTry = false;
+
+function failLogin(msg) {
+  localStorage.removeItem('as_contractor_company');
+  companyName = '';
+  document.getElementById('loginError').textContent = autoLoginTry ? '' : (msg || '');
+  autoLoginTry = false;
+}
+
+function enterAs(name) {
+  if (!name) return;
+  document.getElementById('loginError').textContent = '';
+  apiGet({ action: 'listIssues', company: name }).then(res => {
+    if (!res.ok) {
+      failLogin(res.error || '업체를 확인하지 못했습니다.');
+      return;
+    }
+    companyName = res.companyName || name;
+    localStorage.setItem('as_contractor_company', companyName);
+    autoLoginTry = false;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('mainScreen').style.display = 'block';
+    document.getElementById('companyTitle').textContent = companyName + ' · 작업 목록';
+    myIssues = res.issues;
+    renderList();
+  }).catch(() => {
+    failLogin('접속에 실패했습니다. 잠시 후 다시 시도해주세요.');
+  });
+}
+
+function logout() {
+  localStorage.removeItem('as_contractor_company');
+  location.reload();
+}
+
+/* 지난번에 고른 업체가 있으면 바로 들어갑니다. (매번 고르지 않아도 되게) */
+function tryAutoLogin() {
+  const saved = localStorage.getItem('as_contractor_company');
+  if (!saved) return;
+  if (!companyList.some(c => String(c.name) === saved)) {
+    localStorage.removeItem('as_contractor_company');
+    return;
+  }
+  autoLoginTry = true;
+  enterAs(saved);
+}
+
+function loadMine() {
+  document.getElementById('workLoading').style.display = 'block';
+  apiGet({ action: 'listIssues', company: companyName }).then(res => {
+    document.getElementById('workLoading').style.display = 'none';
+    if (!res.ok) { toast(res.error || '불러오기 실패'); return; }
+    myIssues = res.issues;
+    renderList();
+  }).catch(() => {
+    document.getElementById('workLoading').style.display = 'none';
+    toast('API 연결에 실패했습니다.');
+  });
+}
+
+function setFilter(status) {
+  currentFilter = status;
+  document.querySelectorAll('.chip[data-status]').forEach(c => c.classList.toggle('active', c.dataset.status === status));
+  renderList();
+}
+
+function renderList() {
+  let list = myIssues;
+  if (currentFilter !== '__all') list = list.filter(i => i.상태 === currentFilter);
+  const container = document.getElementById('workList');
+  document.getElementById('workEmpty').style.display = list.length ? 'none' : 'block';
+  container.innerHTML = list.map(issue => {
+    const c = STATUS_COLORS[issue.상태] || STATUS_COLORS['진행중'];
+    const thumb = firstPhoto(issue.요청사진);
+    return `
+      <div class="work-item${issue.상태 === '취소됨' ? ' cancelled' : ''}" onclick="openDetail('${escapeAttr(issue.issue_id)}')">
+        <div class="thumb">${thumb ? photoImgHtml(thumb, true) : ''}</div>
+        <div class="info">
+          <div class="ho">${unitLabel(issue)}</div>
+          <div class="task">${escapeHtml(issue.카테고리 || '')} · ${escapeHtml(issue.지시사항 || issue.문제설명 || '')}</div>
+          <span class="badge" style="background:${c.bg}; color:${c.text};">${escapeHtml(issue.상태)}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+  wirePhotoFallbacks(container);
+}
+
+function firstPhoto(csv) {
+  if (!csv) return '';
+  return String(csv).split(',').filter(Boolean)[0] || '';
+}
+
+/* "101" + "1034" -> "101동 1034호" (이미 동/호가 붙어 있으면 그대로 둡니다) */
+function unitLabel(issue) {
+  const d = String(issue.동 || '').trim();
+  const h = String(issue.호수 || '').trim();
+  const dl = d ? (d.endsWith('동') ? d : d + '동') : '';
+  const hl = h ? (h.endsWith('호') ? h : h + '호') : '';
+  return escapeHtml((dl + ' ' + hl).trim() || '-');
+}
+
+function openDetail(issueId) {
+  const issue = myIssues.find(i => i.issue_id === issueId);
+  if (!issue) return;
+  document.getElementById('d_title').innerHTML = unitLabel(issue) + ' · ' + escapeHtml(issue.issue_id);
+  pendingReportPhotos = [];
+
+  const reqPhotos = String(issue.요청사진 || '').split(',').filter(Boolean);
+
+  let html = `
+    <div class="detail-row"><b>카테고리:</b> ${escapeHtml(issue.카테고리||'-')} · <b>우선순위:</b> ${escapeHtml(issue.우선순위||'-')}</div>
+    <div class="detail-row"><b>문제설명:</b> ${escapeHtml(issue.문제설명||'-')}</div>
+    ${reqPhotos.length ? `<div class="req-photos">${reqPhotos.map(u => photoImgHtml(u)).join('')}</div>` : ''}
+    <div class="detail-row"><b>작업 지시사항:</b> ${escapeHtml(issue.지시사항||'-')}</div>
+    <div class="detail-row"><b>희망완료일:</b> ${escapeHtml(issue.희망완료일||'-')}</div>
+    <div id="c_planHost"></div>
+  `;
+
+  if (issue.상태 === '취소됨') {
+    html += `<div class="status-note" style="background:var(--danger-bg); color:var(--danger-text);">
+      <b>이 작업은 취소되었습니다.</b> 진행하지 마세요.<br>사유: ${escapeHtml(issue.취소사유 || '-')}</div>`;
+  } else if (issue.상태 === '완료확인대기') {
+    html += `<div class="status-note">완료 보고를 제출했고, 관리팀 확인을 기다리는 중입니다.</div>`;
+  } else if (issue.상태 === '완료') {
+    html += `<div class="status-note good">완료 승인되었습니다. 확인해주셔서 감사합니다.</div>`;
+  } else {
+    // 진행중 (반려 포함) → 완료 보고 폼
+    if (issue.반려사유) {
+      html += `<div class="status-note" style="background:var(--danger-bg); color:var(--danger-text);"><b>반려 사유:</b> ${escapeHtml(issue.반려사유)} — 재작업 후 다시 보고해주세요.</div>`;
+    }
+    html += `
+      <div class="field">
+        <label>완료 사진 (필수)</label>
+        <div class="dropzone" onclick="document.getElementById('r_photos').click()">📷 눌러서 완료 사진 선택</div>
+        <input type="file" id="r_photos" accept="image/*" multiple onchange="handlePhotoSelect(this)">
+        <div class="photo-preview" id="reportPreview"></div>
+      </div>
+      <div class="field"><label>작업 메모</label><textarea id="r_memo" placeholder="어떻게 처리했는지 남겨주세요"></textarea></div>
+      <button class="btn-primary" id="r_submit" onclick="submitReport('${escapeAttr(issue.issue_id)}')">완료 보고 제출</button>
+    `;
+  }
+
+  const body = document.getElementById('d_body');
+  body.innerHTML = html;
+  wirePhotoFallbacks(body);
+
+  // 관리팀이 도면에 찍어준 위치를 그대로 보여줍니다 (수정은 불가)
+  const planHost = document.getElementById('c_planHost');
+  const saved = parseLoc(issue.위치);
+  if (saved && saved.shapes.length) {
+    planHost.innerHTML = '<div class="detail-row" style="margin-top:10px;"><b>작업 위치</b></div>' +
+      '<div id="c_planInner"></div>' +
+      '<div class="plan-hint">빨간 표시가 관리팀이 지정한 지점입니다 (' + saved.shapes.length + '곳).</div>';
+    renderPlan(document.getElementById('c_planInner'),
+      { type: saved.type, variant: saved.variant, shapes: saved.shapes }, false);
+  } else {
+    planHost.innerHTML = '';
+  }
+
+  document.getElementById('detailOverlay').classList.add('active');
+}
+
+function closeModal() { document.getElementById('detailOverlay').classList.remove('active'); }
+
+function handlePhotoSelect(input) {
+  const files = Array.from(input.files || []);
+  const preview = document.getElementById('reportPreview');
+  files.forEach(file => {
+    compressImage(file).then(compressed => {
+      pendingReportPhotos.push(compressed);
+      const img = document.createElement('img');
+      img.src = 'data:' + compressed.mimeType + ';base64,' + compressed.data;
+      preview.appendChild(img);
+    });
+  });
+}
+
+function compressImage(file, maxDim, quality) {
+  maxDim = maxDim || 1600;
+  quality = quality || 0.72;
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = e => { img.src = e.target.result; };
+    reader.onerror = reject;
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      resolve({ data: dataUrl.split(',')[1], mimeType: 'image/jpeg', name: file.name });
+    };
+    img.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function submitReport(issueId) {
+  if (!pendingReportPhotos.length) { toast('완료 사진을 최소 1장 첨부해주세요.'); return; }
+  const body = {
+    company: companyName,
+    issue_id: issueId,
+    업체메모: document.getElementById('r_memo').value.trim(),
+    photos: pendingReportPhotos
+  };
+  const btn = document.getElementById('r_submit');
+  if (btn) {
+    if (btn.dataset.busy === '1') return;    // 연타 방지
+    btn.dataset.busy = '1'; btn.disabled = true; btn.textContent = '제출 중...';
+  }
+  const done = () => {
+    if (!btn) return;
+    btn.dataset.busy = ''; btn.disabled = false; btn.textContent = '완료 보고 제출';
+  };
+  toast('제출 중...');
+  apiPost('reportCompletion', body).then(res => {
+    if (!res.ok) { toast(res.error || '제출 실패'); done(); return; }
+    toast('완료 보고를 제출했습니다.');
+    closeModal();
+    loadMine();
+    done();
+  }).catch(() => { toast('접속에 실패했습니다. 잠시 후 다시 시도해주세요.'); done(); });
+}
+
+/* =======================================================================
+   도면 위치 표시
+   - 평면도 이미지는 옵션 현황 대시보드와 같은 저장소의 images/ 폴더를 씁니다.
+     (구글 서버를 안 거치므로 빠릅니다)
+   - 위치는 "타입|기본형또는확장형|x,y;x,y" 형태의 짧은 글자로 저장합니다.
+     좌표는 이미지 크기와 무관한 비율(0~1)이라 휴대폰에서 찍고 PC에서 봐도 같은 자리입니다.
+   ======================================================================= */
+var UNIT_TYPES = {"101":{"201":{"t":"59C","x":1},"202":{"t":"52A","x":1},"203":{"t":"55A","x":1},"204":{"t":"59A","x":1},"205":{"t":"59A","x":1},"301":{"t":"59C","x":1},"302":{"t":"52A","x":1},"303":{"t":"55A","x":1},"304":{"t":"59A","x":1},"305":{"t":"59A","x":1},"401":{"t":"59C","x":1},"402":{"t":"52A","x":0},"403":{"t":"55A","x":1},"404":{"t":"59A","x":1},"405":{"t":"59A","x":1},"501":{"t":"59C","x":1},"502":{"t":"52A","x":0},"503":{"t":"55A","x":1},"504":{"t":"59A","x":1},"505":{"t":"59A","x":1},"601":{"t":"59C","x":1},"602":{"t":"52A","x":0},"603":{"t":"55A","x":1},"604":{"t":"59A","x":1},"605":{"t":"59A","x":1},"701":{"t":"59C","x":1},"702":{"t":"52A","x":0},"703":{"t":"55A","x":1},"704":{"t":"59A","x":1},"705":{"t":"59A","x":1},"801":{"t":"59C","x":1},"802":{"t":"52A","x":0},"803":{"t":"55A","x":1},"804":{"t":"59A","x":1},"805":{"t":"59A","x":1},"901":{"t":"59C","x":1},"902":{"t":"52A","x":0},"903":{"t":"55A","x":1},"904":{"t":"59A","x":1},"905":{"t":"59A","x":1},"1001":{"t":"59C","x":1},"1002":{"t":"52A","x":0},"1003":{"t":"55A","x":1},"1004":{"t":"59A","x":1},"1005":{"t":"59A","x":1},"1101":{"t":"59C","x":1},"1102":{"t":"52A","x":1},"1103":{"t":"55A","x":1},"1104":{"t":"59A","x":1},"1105":{"t":"59A","x":1},"1201":{"t":"59D","x":1},"1202":{"t":"52A","x":1},"1203":{"t":"55A","x":1},"1204":{"t":"59A","x":1},"1205":{"t":"59A","x":1},"1301":{"t":"59D","x":1},"1302":{"t":"52A","x":0},"1303":{"t":"55A","x":1},"1304":{"t":"59A","x":1},"1305":{"t":"59A","x":1},"1401":{"t":"59D","x":1},"1402":{"t":"52A","x":0},"1403":{"t":"55A","x":1},"1404":{"t":"59A","x":1},"1405":{"t":"59A","x":1},"1501":{"t":"59D","x":1},"1502":{"t":"43","x":1},"1503":{"t":"55A","x":1},"1504":{"t":"59A","x":1},"1505":{"t":"59A","x":1},"1601":{"t":"48B","x":1},"1603":{"t":"59F","x":1},"1604":{"t":"59A","x":1},"1605":{"t":"48A","x":1}},"102":{"201":{"t":"68","x":0},"202":{"t":"79","x":0},"203":{"t":"84","x":0},"204":{"t":"65A","x":0},"205":{"t":"65B","x":0},"301":{"t":"68","x":0},"302":{"t":"79","x":0},"303":{"t":"84","x":0},"304":{"t":"65A","x":0},"305":{"t":"65B","x":0},"401":{"t":"68","x":0},"402":{"t":"79","x":0},"403":{"t":"84","x":0},"404":{"t":"65A","x":0},"405":{"t":"65B","x":0},"501":{"t":"68","x":0},"502":{"t":"79","x":0},"503":{"t":"84","x":0},"504":{"t":"65A","x":0},"505":{"t":"65B","x":0},"601":{"t":"68","x":0},"602":{"t":"79","x":0},"603":{"t":"84","x":0},"604":{"t":"65A","x":0},"605":{"t":"65B","x":0},"701":{"t":"55B","x":1},"702":{"t":"59B","x":1},"703":{"t":"59E","x":1},"704":{"t":"52B","x":1},"705":{"t":"52C","x":0},"801":{"t":"55B","x":1},"802":{"t":"59B","x":1},"803":{"t":"59E","x":1},"804":{"t":"52B","x":1},"805":{"t":"52C","x":0},"901":{"t":"55B","x":1},"902":{"t":"59B","x":1},"903":{"t":"59E","x":1},"904":{"t":"52B","x":1},"905":{"t":"52C","x":0},"1001":{"t":"55B","x":1},"1002":{"t":"59B","x":1},"1003":{"t":"59E","x":1},"1004":{"t":"52B","x":1},"1005":{"t":"52C","x":1},"1101":{"t":"55B","x":1},"1102":{"t":"59B","x":1},"1103":{"t":"59E","x":1},"1104":{"t":"52B","x":1},"1105":{"t":"52C","x":0},"1201":{"t":"55B","x":1},"1202":{"t":"59B","x":1},"1203":{"t":"59E","x":1},"1204":{"t":"52B","x":1},"1205":{"t":"52C","x":0},"1301":{"t":"55B","x":1},"1302":{"t":"59B","x":1},"1303":{"t":"59E","x":1},"1401":{"t":"55B","x":1},"1402":{"t":"59B","x":1},"1403":{"t":"59E","x":1},"1404":{"t":"52B","x":1},"1501":{"t":"55B","x":1},"1502":{"t":"59B","x":1},"1503":{"t":"59E","x":1},"1504":{"t":"52B","x":1},"1601":{"t":"55B","x":1},"1602":{"t":"59B","x":1},"1603":{"t":"59E","x":1},"1604":{"t":"52B","x":1},"1701":{"t":"55B","x":1},"1702":{"t":"59B","x":1},"1703":{"t":"59E","x":1},"1704":{"t":"52B","x":1},"1801":{"t":"55B","x":1},"1802":{"t":"59B","x":1},"1803":{"t":"59E","x":1},"1804":{"t":"52B","x":1},"1901":{"t":"55B","x":1},"1902":{"t":"59B","x":1},"1903":{"t":"59E","x":1}}};
+
+var PLAN_DIR = (window.AS_CONFIG && window.AS_CONFIG.planDir) || 'images/';
+var PLAN_EXTS = ['jpg', 'jpeg', 'png', 'webp'];
+var PLAN_DEFAULT_VARIANT = '확장형';   // 도면은 확장형 기준
+var planSrcCache = {};
+
+function normDong(v) { return String(v == null ? '' : v).replace(/동\s*$/, '').trim(); }
+function normHo(v)   { return String(v == null ? '' : v).replace(/호\s*$/, '').trim(); }
+
+/** 동/호수로 타입을 찾습니다. 못 찾으면 null */
+function lookupUnit(dong, ho) {
+  var d = UNIT_TYPES[normDong(dong)];
+  if (!d) return null;
+  return d[normHo(ho)] || null;
+}
+
+/** 해당 타입/변형의 평면도 파일이 실제로 있는지 확장자를 바꿔가며 확인 */
+function planProbe(type, variant) {
+  var key = type + '|' + variant;
+  if (Object.prototype.hasOwnProperty.call(planSrcCache, key)) {
+    return Promise.resolve(planSrcCache[key]);
+  }
+  return new Promise(function (resolve) {
+    var i = 0;
+    (function next() {
+      if (i >= PLAN_EXTS.length) { planSrcCache[key] = null; resolve(null); return; }
+      var src = PLAN_DIR + encodeURIComponent(type + '_' + variant) + '.' + PLAN_EXTS[i++];
+      var img = new Image();
+      img.onload = function () { planSrcCache[key] = src; resolve(src); };
+      img.onerror = next;
+      img.src = src;
+    })();
+  });
+}
+
+function parseLoc(s) {
+  if (!s) return null;
+  var p = String(s).split('|');
+  if (p.length < 3) return null;
+  var body = p[2] || '';
+  var shapes = [];
+  // "R:x,y,w,h;..." 는 영역, 그냥 "x,y;..." 는 예전 방식(핀)입니다.
+  var isRegion = body.indexOf('R:') === 0;
+  if (isRegion) body = body.slice(2);
+  body.split(';').forEach(function (seg) {
+    if (!seg) return;
+    var v = seg.split(',').map(parseFloat);
+    if (isRegion) {
+      if (v.length >= 4 && v.every(isFinite)) {
+        shapes.push({ t: 'r', x: v[0], y: v[1], w: v[2], h: v[3] });
+      }
+    } else if (v.length >= 2 && isFinite(v[0]) && isFinite(v[1])) {
+      shapes.push({ t: 'p', x: v[0], y: v[1] });
+    }
+  });
+  return { type: p[0], variant: p[1] || '기본형', shapes: shapes };
+}
+
+function buildLoc(type, variant, shapes) {
+  if (!type || !shapes || !shapes.length) return '';
+  var f = function (v) { return v.toFixed(3); };
+  // 하나라도 영역이 있으면 영역 형식으로 저장합니다 (핀은 아주 작은 영역으로 변환)
+  var anyRegion = shapes.some(function (s) { return s.t === 'r'; });
+  if (!anyRegion) {
+    return type + '|' + variant + '|' +
+      shapes.map(function (s) { return f(s.x) + ',' + f(s.y); }).join(';');
+  }
+  return type + '|' + variant + '|R:' + shapes.map(function (s) {
+    if (s.t === 'r') return [s.x, s.y, s.w, s.h].map(f).join(',');
+    return [Math.max(0, s.x - 0.02), Math.max(0, s.y - 0.02), 0.04, 0.04].map(f).join(',');
+  }).join(';');
+}
+
+function shapesHtml(shapes) {
+  return shapes.map(function (s, i) {
+    if (s.t === 'r') {
+      return '<div class="plan-rgn" style="left:' + (s.x * 100) + '%; top:' + (s.y * 100) +
+             '%; width:' + (s.w * 100) + '%; height:' + (s.h * 100) + '%;">' +
+             '<span class="r-num">' + (i + 1) + '</span></div>';
+    }
+    return '<div class="plan-pin" style="left:' + (s.x * 100) + '%; top:' + (s.y * 100) + '%;">' +
+           '<div class="p-dot"></div><div class="p-num">' + (i + 1) + '</div></div>';
+  }).join('');
+}
+
+/* ---- 영역 드래그 (작은 도면 · 확대 화면 공통) ----
+   같은 요소에 핸들러가 두 번 붙으면 한 번 드래그에 표시가 두 개씩 쌓입니다.
+   (도면을 다시 그리거나 '크게 보기'를 다시 열 때마다 붙었던 것이 원인)
+   그래서 붙이기 전에 예전 핸들러를 반드시 떼어냅니다. */
+function detachRegionDrag(box) {
+  if (box && typeof box.__dragOff === 'function') box.__dragOff();
+}
+
+function attachRegionDrag(box, state, onCommit) {
+  detachRegionDrag(box);
+  var drag = null;
+  var busy = false;
+
+  function rel(ev) {
+    var r = box.getBoundingClientRect();
+    var t = (ev.touches && ev.touches.length) ? ev.touches[0]
+          : (ev.changedTouches && ev.changedTouches.length) ? ev.changedTouches[0] : ev;
+    if (typeof t.clientX !== 'number') return null;
+    return { x: Math.min(1, Math.max(0, (t.clientX - r.left) / r.width)),
+             y: Math.min(1, Math.max(0, (t.clientY - r.top) / r.height)) };
+  }
+  function boxOf(x1, y1, x2, y2) {
+    return { t: 'r', x: Math.min(x1, x2), y: Math.min(y1, y2),
+             w: Math.abs(x2 - x1), h: Math.abs(y2 - y1) };
+  }
+  function preview(b) {
+    var old = box.querySelector('.plan-rgn.preview');
+    if (old) old.remove();
+    if (!b) return;
+    var el = document.createElement('div');
+    el.className = 'plan-rgn preview';
+    el.style.left = (b.x * 100) + '%'; el.style.top = (b.y * 100) + '%';
+    el.style.width = (b.w * 100) + '%'; el.style.height = (b.h * 100) + '%';
+    box.appendChild(el);
+  }
+  function onDown(ev) {
+    if (box.dataset.drawoff === '1') return;          // 이동 모드일 때는 무시
+    if (ev.target.closest('[data-plan-zoom]')) return;
+    var p = rel(ev); if (!p) return;
+    drag = { sx: p.x, sy: p.y };
+    if (ev.cancelable) ev.preventDefault();
+  }
+  function onMove(ev) {
+    if (!drag) return;
+    var p = rel(ev); if (!p) return;
+    preview(boxOf(drag.sx, drag.sy, p.x, p.y));
+    if (ev.cancelable) ev.preventDefault();
+  }
+  // 방금 찍은 것과 사실상 같은 자리면 무시 (중복 방지 2중 장치)
+  function sameAsLast(b) {
+    var last = state.shapes[state.shapes.length - 1];
+    if (!last || last.t !== b.t) return false;
+    return Math.abs(last.x - b.x) + Math.abs(last.y - b.y) +
+           Math.abs((last.w || 0) - (b.w || 0)) +
+           Math.abs((last.h || 0) - (b.h || 0)) < 0.006;
+  }
+  function onUp(ev) {
+    if (!drag) return;
+    var p = rel(ev);
+    var b = p ? boxOf(drag.sx, drag.sy, p.x, p.y) : null;
+    drag = null;
+    preview(null);
+    if (!b || busy) return;
+    // 터치 뒤에 따라오는 가짜 마우스 이벤트로 두 번 들어오는 것도 막습니다.
+    if (ev.cancelable) ev.preventDefault();
+    // 거의 안 움직였으면 "점 찍기"로 처리
+    var shape = (b.w < 0.025 || b.h < 0.025)
+      ? { t: 'p', x: b.x + b.w / 2, y: b.y + b.h / 2 }
+      : b;
+    if (sameAsLast(shape)) return;
+    busy = true;
+    try {
+      state.shapes.push(shape);
+      if (onCommit) onCommit();
+    } finally { busy = false; }
+  }
+
+  box.addEventListener('mousedown', onDown);
+  box.addEventListener('touchstart', onDown, { passive: false });
+  window.addEventListener('mousemove', onMove);
+  box.addEventListener('touchmove', onMove, { passive: false });
+  window.addEventListener('mouseup', onUp);
+  box.addEventListener('touchend', onUp);
+
+  box.__dragOff = function () {
+    box.removeEventListener('mousedown', onDown);
+    box.removeEventListener('touchstart', onDown);
+    window.removeEventListener('mousemove', onMove);
+    box.removeEventListener('touchmove', onMove);
+    window.removeEventListener('mouseup', onUp);
+    box.removeEventListener('touchend', onUp);
+    box.__dragOff = null;
+  };
+}
+
+/* ---- 도면 크게 보기 ---- */
+function ensurePlanZoom() {
+  if (document.getElementById('planZoom')) return;
+  var z = document.createElement('div');
+  z.id = 'planZoom';
+  z.className = 'plan-zoom';
+  z.innerHTML = '<button type="button" class="plan-zoom-close" aria-label="닫기">✕</button>' +
+                '<div class="plan-zoom-tools" id="planZoomTools"></div>' +
+                '<div class="plan-zoom-inner"><div class="plan-zoom-stage"></div></div>';
+  document.body.appendChild(z);
+  var closeZoom = function () {
+    z.classList.remove('open');
+    detachRegionDrag(z.querySelector('.plan-zoom-stage'));   // 닫을 때 핸들러도 같이 정리
+  };
+  z.querySelector('.plan-zoom-close').addEventListener('click', closeZoom);
+  z.addEventListener('click', function (e) { if (e.target === z) closeZoom(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeZoom();
+  });
+}
+
+/**
+ * 도면을 크게 띄웁니다.
+ * pickable 이면 확대한 상태에서도 드래그해서 범위를 표시할 수 있습니다.
+ */
+function openPlanZoom(src, state, pickable, onCommit) {
+  ensurePlanZoom();
+  var z = document.getElementById('planZoom');
+  var stageWrap = z.querySelector('.plan-zoom-stage');
+  var tools = z.querySelector('.plan-zoom-tools');
+  var drawMode = false;    // 기본은 "이동" — 확대한 화면을 손으로 움직일 수 있게
+
+  function draw() {
+    stageWrap.innerHTML = '<img src="' + escapeAttr(src) + '" alt="평면도 크게 보기">' +
+                          shapesHtml(state.shapes);
+    stageWrap.dataset.drawoff = drawMode ? '0' : '1';
+    stageWrap.classList.toggle('drawing', drawMode);
+    if (pickable) renderTools();
+  }
+
+  function renderTools() {
+    tools.innerHTML =
+      '<button type="button" class="zbtn" data-mode="pan"' + (drawMode ? '' : ' aria-pressed="true"') + '>✋ 이동</button>' +
+      '<button type="button" class="zbtn" data-mode="draw"' + (drawMode ? ' aria-pressed="true"' : '') + '>✏️ 표시</button>' +
+      '<span class="zsep"></span>' +
+      '<button type="button" class="zbtn" data-z-undo="1">되돌리기</button>' +
+      '<button type="button" class="zbtn" data-z-clear="1">모두 지우기</button>' +
+      '<span class="zcount">' + state.shapes.length + '곳</span>';
+    tools.querySelectorAll('[data-mode]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        drawMode = b.dataset.mode === 'draw';
+        draw();
+      });
+    });
+    tools.querySelector('[data-z-undo]').addEventListener('click', function () {
+      state.shapes.pop(); draw(); if (onCommit) onCommit();
+    });
+    tools.querySelector('[data-z-clear]').addEventListener('click', function () {
+      state.shapes = []; draw(); if (onCommit) onCommit();
+    });
+  }
+
+  tools.style.display = pickable ? '' : 'none';
+  draw();
+  if (pickable) {
+    attachRegionDrag(stageWrap, state, function () {
+      draw();
+      if (onCommit) onCommit();
+    });
+  } else {
+    // 표시 못 하는 도면인데 예전 핸들러가 남아 있으면 엉뚱한 곳에 표시가 쌓입니다.
+    detachRegionDrag(stageWrap);
+  }
+  z.classList.add('open');
+}
+
+/**
+ * 평면도를 그립니다.
+ *  host     : 그려 넣을 요소
+ *  state    : { type, variant, shapes }
+ *  pickable : true면 드래그해서 영역을 표시할 수 있음
+ */
+function renderPlan(host, state, pickable, onChange) {
+  if (!host) return;
+  detachRegionDrag(host.querySelector('.plan-box'));   // 다시 그리기 전에 예전 핸들러 정리
+  if (!state.shapes) state.shapes = [];
+  if (!state || !state.type) {
+    host.innerHTML = '<div class="plan-box"><div class="plan-none">' +
+      '동·호수를 입력하면 그 세대의 평면도가 나타납니다.<br>' +
+      '골조·공용부처럼 도면이 없는 곳은 비워두고 사진으로만 지시하셔도 됩니다.</div></div>';
+    return;
+  }
+  host.innerHTML = '<div class="plan-box"><div class="plan-none">평면도 불러오는 중…</div></div>';
+
+  // 도면은 확장형 기준으로 보여줍니다.
+  // 오피스텔처럼 확장형 도면이 없는 타입은 자동으로 기본형으로 대체합니다.
+  planProbe(state.type, state.variant).then(function (src) {
+    if (!src && state.variant !== '기본형') {
+      state.variant = '기본형';
+      return planProbe(state.type, '기본형');
+    }
+    return src;
+  }).then(function (src) {
+    if (!src) {
+      host.innerHTML = '<div class="plan-box"><div class="plan-none">' +
+        '<b>' + escapeHtml(state.type) + '</b> 타입 평면도가 아직 없습니다.<br>' +
+        'images 폴더에 <b>' + escapeHtml(state.type) + '_기본형.jpg</b> 로 올리면 바로 표시됩니다.' +
+        '</div></div>';
+      return;
+    }
+    var html = '<div class="plan-box' + (pickable ? ' pickable' : '') + '">' +
+               '<img src="' + escapeAttr(src) + '" alt="평면도">' + shapesHtml(state.shapes) +
+               '<button type="button" class="plan-zoom-btn" data-plan-zoom="1">🔍 크게</button>' +
+               '</div>';
+    if (pickable) {
+      html += '<div class="plan-tools">' +
+              '<button type="button" class="vbtn ghost" data-plan-undo="1">되돌리기</button>' +
+              '<button type="button" class="vbtn ghost" data-plan-clear="1">모두 지우기</button>' +
+              '</div>' +
+              '<div class="plan-hint">문제가 있는 <b>범위를 드래그</b>해서 네모로 표시해주세요. ' +
+              '짧게 톡 누르면 점으로도 찍힙니다. 현재 <b>' + state.shapes.length + '곳</b>.<br>' +
+              '작게 보여서 어려우면 <b>🔍 크게</b> 를 눌러 확대한 뒤 <b>✏️ 표시</b> 로 바꾸면 크게 보면서 그릴 수 있습니다.' +
+              (state.variant !== '확장형'
+                ? '<br>이 타입은 확장형 도면이 없어 <b>기본형</b>으로 표시했습니다.' : '') +
+              '</div>';
+    } else {
+      html += '<div class="plan-hint">🔍 크게 를 누르면 도면을 확대해서 볼 수 있습니다.</div>';
+    }
+    host.innerHTML = html;
+
+    var box = host.querySelector('.plan-box');
+    var redraw = function () {
+      renderPlan(host, state, pickable, onChange);
+      if (onChange) onChange(state);
+    };
+
+    var zoomBtn = host.querySelector('[data-plan-zoom]');
+    if (zoomBtn) zoomBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      openPlanZoom(src, state, pickable, redraw);
+    });
+    if (!pickable) return;
+
+    attachRegionDrag(box, state, redraw);
+
+    var undo = host.querySelector('[data-plan-undo]');
+    if (undo) undo.onclick = function () { state.shapes.pop(); redraw(); };
+    var clr = host.querySelector('[data-plan-clear]');
+    if (clr) clr.onclick = function () { state.shapes = []; redraw(); };
+  });
+}
+
+/* ---------- 사진 표시 (구글 드라이브 링크 우회 포함) ---------- */
+/* 구글 드라이브는 이미지 직접 링크를 자주 막기 때문에, 순서대로 3가지를 시도합니다.
+   1) drive.google.com/thumbnail  2) lh3.googleusercontent.com  3) API가 직접 읽어서 전달 */
+function photoIdFrom(url) {
+  const s = String(url || '');
+  const m = s.match(/[?&]id=([\w-]{10,})/) || s.match(/\/d\/([\w-]{10,})/);
+  return m ? m[1] : '';
+}
+
+function photoImgHtml(url, compact) {
+  const id = photoIdFrom(url);
+  return `<img data-photo-id="${escapeAttr(id)}"${compact ? ' data-compact="1"' : ''}` +
+         ` src="${escapeAttr(url)}" loading="lazy" alt="사진">`;
+}
+
+function markPhotoFailed(img) {
+  const id = img.dataset.photoId;
+  const compact = img.dataset.compact === '1';
+  const box = document.createElement('div');
+  box.className = compact ? 'photo-failed sm' : 'photo-failed';
+  box.innerHTML = compact ? '' :
+    '사진을 불러오지 못했어요' +
+    (id ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(id)}/view" target="_blank" rel="noopener">드라이브에서 열기</a>` : '');
+  if (img.parentNode) img.parentNode.replaceChild(box, img);
+}
+
+// 같은 사진을 두 번 받아오지 않도록 캐시합니다 (목록 썸네일 + 상세 사진)
+const photoCache = new Map();       // "id|thumb" -> dataUrl
+let drivePhotosBlocked = false;     // 드라이브 직접 링크가 막힌 환경인지 한 번 확인되면 이후엔 바로 API 사용
+
+// 받아온 썸네일은 브라우저에도 저장해둡니다. 다음 방문 때 바로 뜨게 하려고요.
+const PHOTO_LS_KEY = 'as_photo_cache_v1';
+const PHOTO_LS_MAX = 60;
+let photoSaveTimer = null;
+
+function loadPhotoCacheFromStorage() {
+  try {
+    const raw = localStorage.getItem(PHOTO_LS_KEY);
+    if (!raw) return;
+    const obj = JSON.parse(raw);
+    Object.keys(obj).forEach(k => photoCache.set(k, obj[k]));
+  } catch (e) {}
+}
+
+function savePhotoCacheSoon() {
+  clearTimeout(photoSaveTimer);
+  photoSaveTimer = setTimeout(() => {
+    try {
+      // 용량이 작은 목록 썸네일만 저장합니다 (원본은 저장 안 함)
+      const entries = [...photoCache.entries()].filter(([k]) => k.endsWith('|1')).slice(-PHOTO_LS_MAX);
+      localStorage.setItem(PHOTO_LS_KEY, JSON.stringify(Object.fromEntries(entries)));
+    } catch (e) {
+      try { localStorage.removeItem(PHOTO_LS_KEY); } catch (e2) {}
+    }
+  }, 800);
+}
+loadPhotoCacheFromStorage();
+
+function fetchPhotoViaApi(id, thumb) {
+  const cacheKey = id + '|' + (thumb ? '1' : '0');
+  if (photoCache.has(cacheKey)) return Promise.resolve(photoCache.get(cacheKey));
+  const params = { action: 'getPhoto', id, company: companyName };
+  if (thumb) params.thumb = '1';
+  return apiGet(params).then(res => {
+    const url = (res && res.ok && res.dataUrl) ? res.dataUrl : null;
+    if (url) { photoCache.set(cacheKey, url); savePhotoCacheSoon(); }
+    return url;
+  }).catch(() => null);
+}
+
+function loadViaApi(img, id, thumb) {
+  fetchPhotoViaApi(id, thumb).then(url => {
+    if (url) img.src = url;
+    else markPhotoFailed(img);
+  });
+}
+
+function wirePhotoFallbacks(root) {
+  root.querySelectorAll('img[data-photo-id]').forEach(img => {
+    if (img.dataset.wired === '1') return;
+    img.dataset.wired = '1';
+    const id = img.dataset.photoId;
+    const thumb = img.dataset.compact === '1';
+    const cacheKey = id + '|' + (thumb ? '1' : '0');
+
+    if (id && photoCache.has(cacheKey)) { img.src = photoCache.get(cacheKey); return; }
+    // 드라이브 직접 링크가 막힌 게 이미 확인됐으면 헛되이 두 번 실패하지 않고 바로 API로
+    if (id && drivePhotosBlocked) { loadViaApi(img, id, thumb); return; }
+
+    let stage = 0;
+    img.addEventListener('error', () => {
+      if (!id) { markPhotoFailed(img); return; }
+      stage++;
+      if (stage === 1) {
+        img.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w1600';
+      } else if (stage === 2) {
+        drivePhotosBlocked = true;
+        loadViaApi(img, id, thumb);
+      } else {
+        markPhotoFailed(img);
+      }
+    });
+  });
+}
+
+/* ---------- utils ---------- */
+function escapeHtml(str) {
+  return String(str == null ? '' : str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function escapeAttr(str) { return escapeHtml(str); }
+
+var coSearchEl = document.getElementById('coSearch');
+if (coSearchEl) coSearchEl.addEventListener('input', function (e) { renderCompanies(e.target.value); });
+loadCompanies();
+</script>
+</body>
+</html>

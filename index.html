@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>청량리역 요진 와이시티 - 현장 관리</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1:      #fcfcfb;
+    --page-plane:     #f9f9f7;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted:     #898781;
+    --gridline:       #e1e0d9;
+    --border:         rgba(11,11,11,0.10);
+    --info:           #2a78d6;
+    --info-bg:        #e3edfb;
+    --info-text:      #1c5cab;
+    --good:           #0ca30c;
+    --good-bg:        #e3f6e3;
+    --good-text:      #0a6e0a;
+    --neutral-bg:     #f0efec;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page-plane);
+    color: var(--text-primary);
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 48px 18px 60px; }
+  @media (max-width: 700px) { .wrap { padding: 30px 14px 50px; } }
+
+  .head { text-align:center; margin-bottom: 32px; }
+  .head h1 { font-size: 25px; margin: 0 0 8px; letter-spacing:-0.01em; }
+  @media (max-width: 700px) { .head h1 { font-size: 21px; } }
+  .head p { color: var(--text-secondary); font-size: 14px; margin: 0; }
+
+  .pick { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .pick { grid-template-columns: 1fr; } }
+
+  a.card {
+    display:block; text-decoration:none; color:inherit;
+    background: var(--surface-1); border:1px solid var(--border); border-radius: 16px;
+    padding: 26px 24px 22px;
+    transition: transform .1s ease, box-shadow .1s ease, border-color .1s ease;
+  }
+  a.card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,.10); border-color: var(--text-primary); }
+  a.card:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+  a.card .ico { font-size: 30px; line-height:1; margin-bottom: 14px; display:block; }
+  a.card h2 { font-size: 18px; margin: 0 0 7px; font-weight: 800; }
+  a.card p { font-size: 13px; color: var(--text-secondary); margin: 0 0 16px; line-height:1.65; }
+  a.card .meta {
+    border-top:1px solid var(--gridline); padding-top: 13px;
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  }
+  a.card .tag {
+    font-size: 11.5px; font-weight:700; padding: 4px 10px; border-radius: 999px;
+  }
+  a.card .tag.lock { background: var(--neutral-bg); color: var(--text-secondary); }
+  a.card .tag.open { background: var(--good-bg); color: var(--good-text); }
+  a.card .who { font-size: 12.5px; color: var(--text-muted); font-weight:600; }
+  a.card .go { margin-top:14px; font-size: 13px; font-weight: 800; }
+  a.card .go::after { content: ' →'; }
+
+  .foot { margin-top: 30px; text-align:center; font-size: 12px; color: var(--text-muted); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <h1>청량리역 요진 와이시티 — 현장 관리</h1>
+    <p>어디로 가실지 골라주세요</p>
+  </div>
+
+  <div class="pick">
+    <a class="card" href="admin.html">
+      <span class="ico">🗂️</span>
+      <h2>업무지시</h2>
+      <p>하자·보수 건을 등록해서 업체에 지시하고, 올라온 완료 보고를 확인·승인합니다. 도면에 위치를 표시해서 내려보낼 수 있습니다.</p>
+      <div class="meta">
+        <span class="tag lock">🔒 비밀번호 필요</span>
+        <span class="who">원청 담당자</span>
+      </div>
+      <div class="go">들어가기</div>
+    </a>
+
+    <a class="card" href="contractor.html">
+      <span class="ico">🔧</span>
+      <h2>작업 확인</h2>
+      <p>업체 이름을 누르면 그 업체 작업만 나옵니다. 지시 내용과 도면 위치를 확인하고, 끝나면 사진을 찍어 보고합니다.</p>
+      <div class="meta">
+        <span class="tag open">바로 들어가기</span>
+        <span class="who">시공 업체</span>
+      </div>
+      <div class="go">들어가기</div>
+    </a>
+  </div>
+
+  <div class="foot">
+    옵션 정리표는 따로 있습니다 — 그 주소로 들어가주세요.
+  </div>
+
+</div>
+</body>
+</html>

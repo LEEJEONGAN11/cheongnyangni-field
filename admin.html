@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AS·유지보수 관리 — 청량리역 요진 와이시티</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --surface-2: #ffffff;
+    --page-plane: #f6f6f3;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --gridline: #e1e0d9;
+    --border: rgba(11,11,11,0.10);
+    --good: #0ca30c; --good-bg: #e3f6e3; --good-text: #0a6e0a;
+    --info: #2a78d6; --info-bg: #e3edfb; --info-text: #1c5cab;
+    --neutral-bg: #f0efec; --neutral-text: #6b6a65;
+    --accent: #eda100; --accent-bg: #fdf0d6; --accent-text: #7a5200;
+    --danger: #d6422a; --danger-bg: #fbe6e1; --danger-text: #a3301c;
+    --brand: #6a4fd6; --brand-bg: #ece7fb; --brand-text: #4c35a8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page-plane); color: var(--text-primary); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
+
+  /* ---- login ---- */
+  #loginScreen { min-height: 100vh; display:flex; align-items:center; justify-content:center; }
+  .login-box { background: var(--surface-2); border:1px solid var(--border); border-radius: 16px; padding: 36px 32px; width: 100%; max-width: 340px; text-align:center; box-shadow: 0 20px 45px rgba(0,0,0,.06); }
+  .login-box h1 { font-size: 17px; margin: 0 0 6px; }
+  .login-box p { font-size: 12.5px; color: var(--text-muted); margin: 0 0 20px; }
+  .login-box input { width:100%; text-align:center; letter-spacing: 6px; font-size: 20px; padding: 12px; border-radius: 10px; border:1px solid var(--border); margin-bottom: 14px; }
+  .login-box button { width:100%; padding: 12px; border-radius: 10px; border:none; background: var(--brand); color:#fff; font-size: 14px; font-weight:800; cursor:pointer; }
+  .login-error { color: var(--danger-text); font-size: 12.5px; margin-top: 10px; min-height: 16px; }
+
+  /* ---- top bar ---- */
+  .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom: 20px; flex-wrap:wrap; gap:10px; }
+  .topbar h1 { font-size: 19px; margin:0; }
+  .topbar .sub { font-size: 12px; color: var(--text-muted); }
+  .btn { padding: 9px 16px; border-radius: 9px; border:1px solid var(--border); background: var(--surface-2); color: var(--text-primary); font-size: 13px; font-weight:700; cursor:pointer; }
+  .btn.brand { background: var(--brand); color:#fff; border-color: var(--brand); }
+  .btn.ghost { background: transparent; color: var(--text-muted); border-color: transparent; }
+  .topbar-actions { display:flex; gap:8px; }
+
+  .tabs { display:flex; gap:8px; margin-bottom: 18px; }
+  .tab-btn { padding: 8px 16px; border-radius: 999px; border:1px solid var(--border); background: var(--surface-1); color: var(--text-secondary); font-size:13px; font-weight:700; cursor:pointer; }
+  .tab-btn.active { background: var(--text-primary); color:#fff; border-color: var(--text-primary); }
+  .tab-pane { display:none; }
+  .tab-pane.active { display:block; }
+
+  /* ---- filters ---- */
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 16px; }
+  .chip { padding: 7px 14px; border-radius:999px; font-size:12.5px; border:1px solid var(--border); background: var(--surface-1); color: var(--text-secondary); cursor:pointer; }
+  .chip.active { background: var(--text-primary); color:#fff; border-color: var(--text-primary); }
+  .search-box { flex:1; min-width:160px; }
+  .search-box input { width:100%; padding: 8px 12px; border-radius:999px; border:1px solid var(--border); font-size:12.5px; }
+  .filter-label { font-size: 11.5px; color: var(--text-muted); font-weight:700; align-self:center; margin-right:2px; }
+  .chip.company-chip .n { color: var(--text-muted); font-weight:500; margin-left:3px; }
+  .chip.company-chip.active .n { color: rgba(255,255,255,.75); }
+
+  /* ---- cards ---- */
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .issue-card { background: var(--surface-2); border:1px solid var(--border); border-radius: 12px; padding: 14px; cursor:pointer; transition: box-shadow .15s; }
+  .issue-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+  .issue-card .thumb { height: 90px; border-radius: 8px; background: linear-gradient(135deg,#d9d6cd,#c7c3b6); margin-bottom:10px; display:flex; align-items:center; justify-content:center; color: rgba(0,0,0,.35); font-size:12px; overflow:hidden; }
+  .issue-card .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .issue-card .ho { font-size:13.5px; font-weight:800; margin-bottom:2px; }
+  .issue-card .cat { font-size:11.5px; color: var(--text-muted); margin-bottom:8px; }
+  .badge { display:inline-block; font-size:10.5px; font-weight:800; padding:4px 9px; border-radius:999px; }
+  .badge-row { display:flex; gap:5px; flex-wrap:wrap; }
+  .badge.urgent { background: var(--danger); color:#fff; }
+  .badge.late { background: var(--danger-bg); color: var(--danger-text); }
+  .issue-card.overdue { border-color: var(--danger); }
+  .issue-card.cancelled { opacity:.62; }
+  .issue-card.cancelled .thumb { filter:grayscale(1); }
+  .chip.cancel-chip { color: var(--text-muted); }
+  /* 수정·취소·삭제 창은 상세창(z-index 100) 위에 떠야 합니다 */
+  #editOverlay, #cancelOverlay, #delOverlay { z-index: 120; }
+  .detail-actions { display:flex; gap:7px; margin-bottom:12px; flex-wrap:wrap; }
+  .detail-actions .mini { padding:6px 13px; border-radius:999px; border:1px solid var(--border);
+    background:var(--surface-1); font-size:12px; font-weight:700; cursor:pointer; font-family:inherit;
+    color:var(--text-primary); }
+  .detail-actions .mini.warn { color:var(--accent-text); border-color:var(--accent); }
+  .detail-actions .mini.danger { color:var(--danger-text); border-color:var(--danger); }
+  .cancel-note { background:var(--neutral-bg); border-radius:9px; padding:11px 13px; font-size:12.5px;
+    color:var(--text-secondary); line-height:1.7; margin-bottom:12px; }
+  .edit-note { background:var(--accent-bg); color:var(--accent-text); border-radius:9px;
+    padding:10px 12px; font-size:12px; line-height:1.7; margin-bottom:12px; display:none; }
+  .history { margin-top:12px; font-size:12px; color:var(--text-muted); }
+  .history summary { cursor:pointer; font-weight:700; }
+  .history pre { white-space:pre-wrap; font-family:inherit; background:var(--neutral-bg);
+    border-radius:8px; padding:9px 11px; margin:7px 0 0; line-height:1.7; }
+  /* 띄어쓰기 없는 긴 글이 카드 밖으로 삐져나가지 않게 */
+  .issue-card .ho, .issue-card .cat { overflow-wrap:anywhere; word-break:break-word; }
+  .detail-row, .modal h2 { overflow-wrap:anywhere; word-break:break-word; }
+  .empty-state { text-align:center; padding: 60px 20px; color: var(--text-muted); font-size:13.5px; }
+
+  /* ---- modal ---- */
+  .overlay { position:fixed; inset:0; background: rgba(11,11,11,.45); display:none; align-items:flex-start; justify-content:center; padding: 40px 16px; overflow-y:auto; z-index: 100; }
+  .overlay.active { display:flex; }
+  .modal { background: var(--surface-2); border-radius: 16px; width: 100%; max-width: 480px; padding: 24px; margin-top: 10px; }
+  .modal h2 { font-size: 16px; margin: 0 0 16px; }
+  .field { margin-bottom: 13px; }
+  .field label { display:block; font-size: 11.5px; color: var(--text-muted); font-weight:700; margin-bottom:5px; }
+  .field input, .field select, .field textarea {
+    width:100%; padding: 9px 11px; border-radius:8px; border:1px solid var(--border); font-size:13px; font-family:inherit; background: var(--surface-1);
+  }
+  .field textarea { resize: vertical; min-height: 60px; }
+  .field-row { display:flex; gap:10px; }
+  .field-row > .field { flex:1; }
+  .dropzone { border:1.5px dashed var(--border); border-radius:10px; padding:16px; text-align:center; font-size:12px; color:var(--text-muted); cursor:pointer; background: var(--surface-1); }
+  .dropzone input { display:none; }
+  .photo-preview { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .photo-preview img { width: 56px; height:56px; object-fit:cover; border-radius:6px; border:1px solid var(--border); }
+  .modal-actions { display:flex; gap:8px; margin-top: 18px; }
+  .modal-actions button { flex:1; padding:11px; border-radius:9px; font-size:13px; font-weight:800; border:none; cursor:pointer; }
+  .btn-primary { background: var(--brand); color:#fff; }
+  .btn-cancel { background: var(--neutral-bg); color: var(--text-secondary); }
+  .btn-approve { background: var(--good); color:#fff; }
+  .btn-reject { background: var(--danger-bg); color: var(--danger-text); }
+  .close-x { position:absolute; top:16px; right:20px; cursor:pointer; color: var(--text-muted); font-size:18px; background:none; border:none; }
+  .modal { position:relative; }
+
+  .compare-photos { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin: 10px 0 4px; }
+  .photo-box { border-radius:10px; overflow:hidden; border:1px solid var(--gridline); }
+  .photo-box img { width:100%; height:110px; object-fit:cover; display:block; }
+  .photo-box .cap { font-size:10.5px; text-align:center; padding:5px; color: var(--text-muted); background: var(--surface-1); }
+  .photo-box .none { height:110px; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--text-muted); background: var(--page-plane); }
+  .photo-failed {
+    height:110px; display:flex; flex-direction:column; gap:4px; align-items:center; justify-content:center;
+    font-size:11px; color:var(--text-muted); background: var(--page-plane); text-align:center; padding:6px;
+  }
+  .photo-failed a { color: var(--info-text); }
+  .photo-failed.sm { width:100%; height:100%; font-size:10px; gap:0; padding:2px; background:transparent; }
+
+  /* ---- 도면 위치 표시 ---- */
+  .plan-box { position:relative; border:1px solid var(--gridline); border-radius:10px;
+              overflow:hidden; background:var(--page-plane); }
+  .plan-box img { display:block; width:100%; }
+  .plan-box.pickable { cursor:crosshair; touch-action:manipulation; }
+  .plan-pin { position:absolute; width:24px; height:24px; margin-left:-12px; margin-top:-24px; pointer-events:none; }
+  .plan-pin .p-dot { width:24px; height:24px; border-radius:50% 50% 50% 0; transform:rotate(-45deg);
+                     background:var(--danger); border:2px solid #fff; box-shadow:0 2px 5px rgba(0,0,0,.35); }
+  .plan-pin .p-num { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+                     color:#fff; font-size:11px; font-weight:800; }
+  .plan-none { padding:22px 14px; text-align:center; font-size:12px; color:var(--text-muted); line-height:1.7; }
+  .plan-tools { display:flex; gap:6px; align-items:center; margin-top:8px; flex-wrap:wrap; }
+  .plan-tools .vbtn { padding:6px 12px; border-radius:999px; border:1px solid var(--border);
+                      background:var(--surface-2); font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .plan-tools .vbtn[aria-pressed="true"] { background:var(--text-primary); color:#fff; border-color:var(--text-primary); }
+  .plan-tools .vbtn.ghost { color:var(--danger-text); }
+  .plan-hint { font-size:11.5px; color:var(--text-muted); margin-top:6px; line-height:1.65; }
+
+  .plan-rgn { position:absolute; border:2.5px solid var(--danger); background:rgba(214,66,42,.16);
+              border-radius:3px; pointer-events:none; }
+  .plan-rgn.preview { border-style:dashed; }
+  .plan-rgn .r-num { position:absolute; top:-10px; left:-10px; width:19px; height:19px; border-radius:50%;
+                     background:var(--danger); color:#fff; font-size:10.5px; font-weight:800;
+                     display:flex; align-items:center; justify-content:center; border:2px solid #fff; }
+  .plan-box.pickable { cursor:crosshair; touch-action:none; user-select:none; }
+  .plan-zoom-btn { position:absolute; right:8px; bottom:8px; padding:6px 11px; border-radius:999px;
+                   border:1px solid rgba(0,0,0,.15); background:rgba(255,255,255,.94);
+                   font-size:11.5px; font-weight:700; cursor:pointer; font-family:inherit; z-index:2; }
+  .plan-zoom { position:fixed; inset:0; background:rgba(0,0,0,.9); display:none;
+               align-items:center; justify-content:center; z-index:300; padding:16px; }
+  .plan-zoom.open { display:flex; }
+  .plan-zoom-inner { max-width:100%; max-height:100%; overflow:auto; -webkit-overflow-scrolling:touch; }
+  .plan-zoom-stage { position:relative; display:inline-block; }
+  .plan-zoom-stage img { display:block; max-width:none; width:min(1400px, 92vw); background:#fff; border-radius:4px; }
+
+  .plan-zoom-tools { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:302;
+                     display:flex; gap:6px; align-items:center; background:rgba(255,255,255,.95);
+                     border-radius:999px; padding:6px 10px; max-width:92vw; flex-wrap:wrap;
+                     justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,.3); }
+  .plan-zoom-tools .zbtn { padding:6px 12px; border-radius:999px; border:1px solid var(--border);
+                           background:var(--surface-1); font-size:12px; font-weight:700;
+                           cursor:pointer; font-family:inherit; color:var(--text-primary); }
+  .plan-zoom-tools .zbtn[aria-pressed="true"] { background:var(--text-primary); color:#fff;
+                                                border-color:var(--text-primary); }
+  .plan-zoom-tools .zsep { width:1px; height:18px; background:var(--gridline); }
+  .plan-zoom-tools .zcount { font-size:11.5px; color:var(--text-muted); font-weight:700; padding:0 4px; }
+  .plan-zoom-inner { padding-top:52px; }
+  .plan-zoom-stage.drawing { cursor:crosshair; touch-action:none; user-select:none; }
+  .plan-zoom-close { position:fixed; top:16px; right:18px; width:38px; height:38px; border-radius:999px;
+                     background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.35);
+                     color:#fff; font-size:17px; cursor:pointer; z-index:301; }
+  .plan-badge { font-size:11px; font-weight:800; color:var(--brand-text);
+                background:var(--brand-bg); padding:3px 8px; border-radius:999px; margin-left:6px; }
+  .detail-row { font-size: 12.5px; margin-bottom: 8px; }
+  .detail-row b { color: var(--text-secondary); }
+
+  /* ---- stats ---- */
+  .stats-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 12px; }
+  .stat-card { background: var(--surface-2); border:1px solid var(--border); border-radius:12px; padding: 16px 18px; }
+  .stat-card h3 { font-size: 14px; margin:0 0 12px; }
+  .stat-line { display:flex; justify-content:space-between; font-size:12.5px; color: var(--text-secondary); padding: 4px 0; }
+  .stat-line b { color: var(--text-primary); }
+
+  /* ---- 업체별 막대 ---- */
+  .figure { background:var(--surface-2); border:1px solid var(--border); border-radius:12px;
+            padding:18px 20px; margin-bottom:14px; }
+  .figure h3 { font-size:14px; margin:0 0 3px; }
+  .figure .sub { font-size:11.5px; color:var(--text-muted); margin:0 0 14px; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px; font-size:11.5px; color:var(--text-secondary); }
+  .legend span { display:inline-flex; align-items:center; gap:5px; }
+  .legend i { width:11px; height:11px; border-radius:2px; display:inline-block; }
+  .bar-row { display:grid; grid-template-columns:96px 1fr 62px; gap:10px; align-items:center; margin-bottom:9px; }
+  @media (max-width:560px){ .bar-row { grid-template-columns:74px 1fr 52px; gap:7px; } }
+  .bar-name { font-size:12px; font-weight:700; overflow-wrap:anywhere; }
+  .bar-track { height:22px; border-radius:4px; overflow:hidden; display:flex; background:var(--neutral-bg); }
+  .bar-seg { height:100%; display:flex; align-items:center; justify-content:center;
+             font-size:10.5px; font-weight:800; color:#fff; min-width:0; }
+  .bar-seg + .bar-seg { margin-left:2px; }          /* 표면색 2px 간격 */
+  .bar-seg.ghost { background:var(--neutral-bg); color:var(--neutral-text); }
+  .bar-val { font-size:12px; color:var(--text-secondary); font-variant-numeric:tabular-nums; text-align:right; }
+  .fig-empty { font-size:12.5px; color:var(--text-muted); padding:18px 0; text-align:center; }
+  table.statt { width:100%; border-collapse:collapse; font-size:12.5px; }
+  table.statt th, table.statt td { padding:8px 9px; border-bottom:1px solid var(--gridline); text-align:right; }
+  table.statt th:first-child, table.statt td:first-child { text-align:left; }
+  table.statt th { font-size:11px; color:var(--text-muted); font-weight:700; }
+  table.statt tr:last-child td { border-bottom:none; }
+
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background: var(--text-primary); color:#fff; padding:11px 20px; border-radius:999px; font-size:13px; z-index:200; display:none; }
+  .loading-note { font-size:12.5px; color: var(--text-muted); text-align:center; padding: 30px; }
+
+  .sys-banner { position:fixed; top:0; left:0; right:0; z-index:400; padding:11px 16px;
+                font-size:13px; line-height:1.65; text-align:center; display:none; }
+  .sys-banner.show { display:block; }
+  .sys-banner.warn { background:var(--accent); color:#1a1200; }
+  .sys-banner.err  { background:var(--danger); color:#fff; }
+  .sys-banner b { font-weight:800; }
+  .sys-banner code { background:rgba(0,0,0,.12); padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+<div class="sys-banner" id="sysBanner"></div>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <h1>AS·유지보수 관리자</h1>
+    <p>청량리역 요진 와이시티 · 관리팀 전용 화면입니다</p>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="10" placeholder="관리자 PIN">
+    <button onclick="doLogin()">입장하기</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<div class="wrap" id="mainScreen" style="display:none;">
+  <div class="topbar">
+    <div>
+      <h1>AS·유지보수 관리</h1>
+      <div class="sub">청량리역 요진 와이시티 · 관리팀</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" onclick="loadAll()">새로고침</button>
+      <button class="btn brand" onclick="openCreateModal()">＋ 새 이슈 등록</button>
+      <button class="btn ghost" onclick="logout()">로그아웃</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="issues" onclick="switchTab('issues')">이슈 목록</button>
+    <button class="tab-btn" data-tab="stats" onclick="switchTab('stats')">업체별 통계</button>
+  </div>
+
+  <div class="tab-pane active" id="tab-issues">
+    <div class="filters">
+      <span class="chip active" data-status="__all" onclick="setFilter('__all')">전체 <span id="cnt-__all"></span></span>
+      <span class="chip" data-status="등록됨" onclick="setFilter('등록됨')">등록됨 <span id="cnt-등록됨"></span></span>
+      <span class="chip" data-status="진행중" onclick="setFilter('진행중')">진행중 <span id="cnt-진행중"></span></span>
+      <span class="chip" data-status="완료확인대기" onclick="setFilter('완료확인대기')">완료확인대기 <span id="cnt-완료확인대기"></span></span>
+      <span class="chip" data-status="완료" onclick="setFilter('완료')">완료 <span id="cnt-완료"></span></span>
+      <span class="chip cancel-chip" data-status="취소됨" onclick="setFilter('취소됨')">🗑 취소함 <span id="cnt-취소됨"></span></span>
+      <div class="search-box"><input id="searchInput" placeholder="동/호수·카테고리 검색" oninput="renderIssues()"></div>
+    </div>
+    <div class="filters" id="companyFilterRow">
+      <span class="filter-label">업체별</span>
+      <span class="chip company-chip active" data-company="__all" onclick="setCompanyFilter('__all')">전체</span>
+    </div>
+    <div id="issueGrid" class="grid"></div>
+    <div id="issueEmpty" class="empty-state" style="display:none;">등록된 이슈가 없습니다. 상단의 "새 이슈 등록"으로 시작해보세요.</div>
+    <div id="issueLoading" class="loading-note">불러오는 중...</div>
+  </div>
+
+  <div class="tab-pane" id="tab-stats">
+    <div class="filters" id="periodRow">
+      <span class="filter-label">기간</span>
+      <span class="chip period-chip active" data-period="all" onclick="setPeriod('all')">전체</span>
+      <span class="chip period-chip" data-period="month" onclick="setPeriod('month')">이번 달</span>
+      <span class="chip period-chip" data-period="30" onclick="setPeriod('30')">최근 30일</span>
+      <span class="chip period-chip" data-period="90" onclick="setPeriod('90')">최근 90일</span>
+    </div>
+    <div id="statsBody"></div>
+  </div>
+</div>
+
+<!-- 이슈 등록 모달 -->
+<div class="overlay" id="createOverlay">
+  <div class="modal">
+    <button class="close-x" onclick="closeModal('createOverlay')">✕</button>
+    <h2>새 이슈 등록</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>동</label>
+        <input id="c_dong" list="dongList" placeholder="예: 102" autocomplete="off">
+        <datalist id="dongList"></datalist>
+      </div>
+      <div class="field">
+        <label>호수 <span id="c_typeBadge"></span></label>
+        <input id="c_ho" list="hoList" placeholder="예: 1902" autocomplete="off">
+        <datalist id="hoList"></datalist>
+      </div>
+    </div>
+    <div class="field" id="c_planField">
+      <label>도면에서 위치 표시 <span style="font-weight:500; color:var(--text-muted);">(선택)</span></label>
+      <div id="c_planHost"></div>
+    </div>
+    <div class="field">
+      <label>카테고리 (골라도 되고, 없으면 직접 입력하세요)</label>
+      <input id="c_cat" list="catList" placeholder="예: 형틀, 철근, 누수…" autocomplete="off">
+      <datalist id="catList"></datalist>
+    </div>
+    <div class="field"><label>문제 설명</label><textarea id="c_desc" placeholder="상황을 설명해주세요"></textarea></div>
+    <div class="field">
+      <label>사진 첨부 (선택, 여러 장 가능)</label>
+      <div class="dropzone" onclick="document.getElementById('c_photos').click()">📷 눌러서 사진 선택</div>
+      <input type="file" id="c_photos" accept="image/*" multiple onchange="handlePhotoSelect(this,'createPreview')">
+      <div class="photo-preview" id="createPreview"></div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>우선순위</label>
+        <select id="c_priority"><option>보통</option><option>긴급</option><option>낮음</option></select>
+      </div>
+      <div class="field"><label>희망완료일</label><input id="c_due" type="date"></div>
+    </div>
+    <div class="field">
+      <label>담당 업체 (바로 배정, 나중에 배정해도 됩니다)</label>
+      <select id="c_company"><option value="">— 나중에 배정 —</option></select>
+    </div>
+    <div class="field"><label>작업 지시사항</label><textarea id="c_instruction" placeholder="업체에게 전달할 구체적인 작업 내용"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('createOverlay')">취소</button>
+      <button class="btn-primary" id="c_submit" onclick="submitCreate()">등록하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 이슈 수정 모달 -->
+<div class="overlay" id="editOverlay">
+  <div class="modal">
+    <button class="close-x" onclick="closeModal('editOverlay')">✕</button>
+    <h2 id="e_title">이슈 수정</h2>
+    <div class="edit-note" id="e_note"></div>
+    <div class="field-row">
+      <div class="field"><label>동</label><input id="e_dong" list="dongList" autocomplete="off"></div>
+      <div class="field"><label>호수 <span id="e_typeBadge"></span></label><input id="e_ho" list="hoList" autocomplete="off"></div>
+    </div>
+    <div class="field" id="e_planField">
+      <label>도면에서 위치 표시</label>
+      <div id="e_planHost"></div>
+    </div>
+    <div class="field"><label>카테고리</label><input id="e_cat" list="catList" autocomplete="off"></div>
+    <div class="field"><label>문제 설명</label><textarea id="e_desc"></textarea></div>
+    <div class="field-row">
+      <div class="field"><label>우선순위</label>
+        <select id="e_priority"><option>긴급</option><option>보통</option><option>낮음</option></select>
+      </div>
+      <div class="field"><label>희망완료일</label><input id="e_due" type="date"></div>
+    </div>
+    <div class="field"><label>담당 업체</label><select id="e_company"></select></div>
+    <div class="field"><label>작업 지시사항</label><textarea id="e_instruction"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('editOverlay')">닫기</button>
+      <button class="btn-primary" id="e_submit" onclick="submitEdit()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 취소 확인 모달 -->
+<div class="overlay" id="cancelOverlay">
+  <div class="modal" style="max-width:400px;">
+    <button class="close-x" onclick="closeModal('cancelOverlay')">✕</button>
+    <h2 id="x_title">이슈 취소</h2>
+    <p style="font-size:13px; color:var(--text-secondary); line-height:1.75; margin:0 0 12px;">
+      지우지 않고 <b>취소됨</b>으로 남깁니다. 업체 화면에도 취소로 표시되고, 나중에 취소함에서 다시 볼 수 있습니다.
+    </p>
+    <div class="field"><label>취소 사유 (필수)</label><textarea id="x_reason" placeholder="예: 입주자 요청으로 철회"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('cancelOverlay')">그만두기</button>
+      <button class="btn-reject" id="x_submit" onclick="submitCancel()">취소 처리</button>
+    </div>
+  </div>
+</div>
+
+<!-- 삭제 확인 모달 -->
+<div class="overlay" id="delOverlay">
+  <div class="modal" style="max-width:400px;">
+    <button class="close-x" onclick="closeModal('delOverlay')">✕</button>
+    <h2>완전 삭제</h2>
+    <p style="font-size:13px; color:var(--danger-text); line-height:1.75; margin:0 0 14px;">
+      <b id="d_delTarget"></b> 을(를) 시트에서 <b>영구히 지웁니다.</b> 되돌릴 수 없습니다.
+    </p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('delOverlay')">그만두기</button>
+      <button class="btn-reject" id="del_submit" onclick="submitDelete()">영구 삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- 이슈 상세 모달 -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal">
+    <button class="close-x" onclick="closeModal('detailOverlay')">✕</button>
+    <h2 id="d_title"></h2>
+    <div id="d_body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="settings.js"></script>
+<script>
+/* =========================================================
+   설정은 같은 폴더의 settings.js 에서 읽어옵니다.
+   이 파일(HTML)은 업데이트 때 그냥 덮어쓰시면 되고,
+   주소는 config.js 에만 한 번 넣어두면 됩니다.
+   ========================================================= */
+const CFG = window.AS_CONFIG || {};
+// config.js 에 실제 주소가 들어있을 때만 그걸 쓰고,
+// 아니면 바로 아래 줄에 직접 넣은 주소를 씁니다. (자리표시자는 무시)
+const CFG_URL = (CFG.apiUrl && CFG.apiUrl.indexOf('PASTE_YOUR') < 0) ? CFG.apiUrl : '';
+const API_URL = CFG_URL || 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+// config.js 에 넣어도 되고, 바로 아래 줄을 직접 고쳐도 됩니다. 둘 다 됩니다.
+const API_READY = API_URL.indexOf('PASTE_YOUR') < 0;
+const SCHEMA_EXPECTED = 4;      // 이 화면이 기대하는 서버 버전
+
+const STATUS_COLORS = {
+  '등록됨': { bg: 'var(--neutral-bg)', text: 'var(--neutral-text)' },
+  '진행중': { bg: 'var(--info-bg)', text: 'var(--info-text)' },
+  '완료확인대기': { bg: 'var(--accent-bg)', text: 'var(--accent-text)' },
+  '완료': { bg: 'var(--good-bg)', text: 'var(--good-text)' },
+  '취소됨': { bg: 'var(--neutral-bg)', text: 'var(--neutral-text)' },
+};
+
+let adminPin = '';
+let allIssues = [];
+let currentFilter = '__all';
+let companyFilter = '__all';
+let pendingPhotos = { createPreview: [] };
+let companies = [];
+let categories = [];
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+}
+
+/* ---------- 설정·버전 안내 배너 ---------- */
+// 흔한 실수 두 가지를 화면이 스스로 알려줍니다.
+//  1) config.js 에 주소를 안 넣음   2) Code.gs 를 새 버전으로 재배포 안 함
+function showBanner(kind, html) {
+  const el = document.getElementById('sysBanner');
+  if (!el) return;
+  el.className = 'sys-banner show ' + kind;
+  el.innerHTML = html;
+  document.body.style.paddingTop = el.offsetHeight + 'px';
+}
+
+let schemaWarned = false;
+function checkServerVersion(res) {
+  if (schemaWarned || !res || typeof res.v === 'undefined') return;
+  if (Number(res.v) < SCHEMA_EXPECTED) {
+    schemaWarned = true;
+    showBanner('warn',
+      '⚠️ <b>서버가 아직 예전 버전입니다 (v' + res.v + ' → v' + SCHEMA_EXPECTED + ' 필요).</b> ' +
+      'Apps Script에서 <code>배포 → 배포 관리 → 연필 → 새 버전 → 배포</code> 를 해주세요. ' +
+      '그전까지는 새 기능이 저장되지 않습니다.');
+  }
+}
+
+if (!API_READY) {
+  showBanner('err',
+    '⛔ <b>접속 주소가 아직 안 들어갔습니다.</b><br>' +
+    '같은 폴더의 <b>settings.js</b> 를 메모장으로 열어서 <code>apiUrl</code> 에 ' +
+    'Apps Script 웹 앱 주소를 붙여넣고 다시 올려주세요. (주소는 /exec 로 끝납니다)');
+}
+
+function apiGet(params) {
+  const qs = new URLSearchParams(params).toString();
+  return fetch(API_URL + '?' + qs).then(r => r.json()).then(res => { checkServerVersion(res); return res; });
+}
+
+function apiPost(action, body) {
+  return fetch(API_URL + '?action=' + encodeURIComponent(action), {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  }).then(r => r.json()).then(res => { checkServerVersion(res); return res; });
+}
+
+/* ---------- login ---------- */
+let autoLoginTry = false;
+
+/* 로그인 실패 시 저장된 PIN과 입력칸을 비웁니다.
+   안 비우면 예전 값이 남아서 다시 시도할 때 헷갈립니다. */
+function failLogin(msg) {
+  localStorage.removeItem('as_admin_pin');
+  const box = document.getElementById('pinInput');
+  box.value = '';
+  box.focus();
+  document.getElementById('loginError').textContent = autoLoginTry ? '' : (msg || '');
+  autoLoginTry = false;
+}
+
+function doLogin() {
+  const pin = document.getElementById('pinInput').value.trim();
+  if (!pin) return;
+  document.getElementById('loginError').textContent = '';
+  apiGet({ action: 'listIssues', adminPin: pin }).then(res => {
+    if (!res.ok) {
+      failLogin(res.error || '로그인에 실패했습니다.');
+      return;
+    }
+    autoLoginTry = false;
+    adminPin = pin;
+    localStorage.setItem('as_admin_pin', pin);
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('mainScreen').style.display = 'block';
+    // 로그인 확인에서 이미 목록을 받아왔으니 그대로 씁니다 (같은 요청을 두 번 보내지 않음)
+    allIssues = res.issues || [];
+    document.getElementById('issueLoading').style.display = 'none';
+    restoreViewState();
+    renderIssues();
+    loadSideData();
+    resetIdleTimer();
+  }).catch(() => {
+    failLogin('접속에 실패했습니다. 상단 API_URL 설정과 인터넷 연결을 확인해주세요.');
+  });
+}
+
+function logout() {
+  localStorage.removeItem('as_admin_pin');
+  localStorage.removeItem('as_admin_view');
+  location.reload();
+}
+
+function tryAutoLogin() {
+  const saved = localStorage.getItem('as_admin_pin');
+  if (saved) {
+    autoLoginTry = true;
+    document.getElementById('pinInput').value = saved;
+    doLogin();
+  }
+}
+
+/* ---------- tabs ---------- */
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'stats') renderStats();
+}
+
+/* ---------- load data ---------- */
+// 업체 목록 · 카테고리 목록은 자주 안 바뀌므로 이슈 목록과 따로, 한 번만 받아옵니다.
+let sideDataLoaded = false;
+function loadSideData(force) {
+  if (sideDataLoaded && !force) return Promise.resolve();
+  return Promise.all([
+    apiGet({ action: 'listCompanies', adminPin }),
+    apiGet({ action: 'listCategories' })
+  ]).then(([companyRes, catRes]) => {
+    if (companyRes && companyRes.ok) {
+      companies = companyRes.companies || [];
+      const sel = document.getElementById('c_company');
+      sel.innerHTML = '<option value="">— 나중에 배정 —</option>' +
+        companies.map(c => `<option value="${escapeAttr(c.name)}" data-contact="${escapeAttr(c.contact||'')}">${escapeHtml(c.name)}${c.trade ? ' (' + escapeHtml(c.trade) + ')' : ''}</option>`).join('');
+      renderCompanyFilter();
+    }
+    if (catRes && catRes.ok) {
+      categories = catRes.categories || [];
+      document.getElementById('catList').innerHTML =
+        categories.map(c => `<option value="${escapeAttr(c.name)}">${c.group ? escapeHtml(c.group) : ''}</option>`).join('');
+    }
+    sideDataLoaded = true;
+  }).catch(() => {});
+}
+
+function loadAll() {
+  document.getElementById('issueLoading').style.display = 'block';
+  return apiGet({ action: 'listIssues', adminPin }).then(issueRes => {
+    document.getElementById('issueLoading').style.display = 'none';
+    if (issueRes.ok) { allIssues = issueRes.issues; renderIssues(); }
+    else toast(issueRes.error || '불러오기 실패');
+    return loadSideData();
+  }).catch(() => {
+    document.getElementById('issueLoading').style.display = 'none';
+    toast('API 연결에 실패했습니다.');
+  });
+}
+
+function renderCompanyFilter() {
+  const row = document.getElementById('companyFilterRow');
+  const counts = {};
+  allIssues.forEach(i => {
+    const n = i.담당업체 || '__none';
+    counts[n] = (counts[n] || 0) + 1;
+  });
+  const names = companies.map(c => c.name).filter(n => counts[n]);
+  let html = '<span class="filter-label">업체별</span>' +
+    `<span class="chip company-chip${companyFilter === '__all' ? ' active' : ''}" data-company="__all" onclick="setCompanyFilter('__all')">전체 <span class="n">${allIssues.length}</span></span>`;
+  names.forEach(n => {
+    html += `<span class="chip company-chip${companyFilter === n ? ' active' : ''}" data-company="${escapeAttr(n)}" onclick="setCompanyFilter('${escapeAttr(n)}')">${escapeHtml(n)} <span class="n">${counts[n]}</span></span>`;
+  });
+  if (counts['__none']) {
+    html += `<span class="chip company-chip${companyFilter === '__none' ? ' active' : ''}" data-company="__none" onclick="setCompanyFilter('__none')">미배정 <span class="n">${counts['__none']}</span></span>`;
+  }
+  row.innerHTML = html;
+}
+
+function setCompanyFilter(name) {
+  companyFilter = name;
+  renderCompanyFilter();
+  renderIssues();
+}
+
+/* 수정창에서 동/호수를 바꾸면 도면도 따라 바뀌게 */
+function wireEditPlanPickers() {
+  ['e_dong', 'e_ho'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      const info = lookupUnit(document.getElementById('e_dong').value,
+                              document.getElementById('e_ho').value);
+      document.getElementById('e_typeBadge').innerHTML =
+        info ? '<span class="plan-badge">' + escapeHtml(info.t) + '</span>' : '';
+      if (info && editLoc.type !== info.t) {
+        editLoc = { type: info.t, variant: PLAN_DEFAULT_VARIANT, shapes: [] };
+        renderPlan(document.getElementById('e_planHost'), editLoc, true);
+      }
+    });
+  });
+}
+
+/* ---------- 업체별 통계 (화면에서 직접 집계) ---------- */
+// 서버를 한 번 더 부르지 않고, 이미 받아둔 목록으로 계산합니다. 기간 전환이 즉시 됩니다.
+let statPeriod = 'all';
+
+// 막대 색 — dataviz 검증 통과값 (명도대비 3:1 이상, 색각이상 구분 가능)
+const CH = {
+  done:    '#0ca30c',   // 완료
+  wait:    '#b87c00',   // 완료확인대기
+  running: '#2a78d6',   // 진행중
+  idle:    'var(--neutral-bg)',  // 등록됨(미착수) — 맥락용 회색
+  single:  '#6a4fd6'    // 단일 계열 막대
+};
+
+function setPeriod(p) {
+  statPeriod = p;
+  document.querySelectorAll('.period-chip').forEach(c =>
+    c.classList.toggle('active', c.dataset.period === p));
+  renderStats();
+}
+
+function periodStart() {
+  const now = new Date();
+  if (statPeriod === 'month') return new Date(now.getFullYear(), now.getMonth(), 1);
+  if (statPeriod === '30') return new Date(now.getTime() - 30 * 86400000);
+  if (statPeriod === '90') return new Date(now.getTime() - 90 * 86400000);
+  return null;
+}
+
+function computeStats() {
+  const from = periodStart();
+  const rows = allIssues.filter(i => {
+    if (i.상태 === '취소됨') return false;           // 취소 건은 집계에서 제외
+    if (!from) return true;
+    const d = new Date(i.등록일시);
+    return isNaN(d.getTime()) ? true : d >= from;
+  });
+
+  const by = {};
+  rows.forEach(i => {
+    const name = i.담당업체 || '미배정';
+    const s = by[name] || (by[name] = {
+      name, total: 0, done: 0, wait: 0, running: 0, idle: 0,
+      rejected: 0, daySum: 0, dayCnt: 0
+    });
+    s.total++;
+    if (i.상태 === '완료') s.done++;
+    else if (i.상태 === '완료확인대기') s.wait++;
+    else if (i.상태 === '진행중') s.running++;
+    else s.idle++;
+    if (Number(i.반려횟수) > 0) s.rejected++;
+    if (i.상태 === '완료' && i.등록일시 && i.확인일) {
+      const a = new Date(i.등록일시), b = new Date(i.확인일);
+      if (!isNaN(a.getTime()) && !isNaN(b.getTime())) {
+        s.daySum += Math.max(0, Math.round((b - a) / 86400000));
+        s.dayCnt++;
+      }
+    }
+  });
+
+  return Object.values(by).map(s => ({
+    ...s,
+    rejectRate: s.total ? Math.round((s.rejected / s.total) * 100) : 0,
+    avgDays: s.dayCnt ? Math.round((s.daySum / s.dayCnt) * 10) / 10 : null
+  })).sort((a, b) => b.total - a.total);
+}
+
+function seg(width, color, label, ghost) {
+  if (!width) return '';
+  // 글자가 안 들어가는 좁은 조각에는 숫자를 넣지 않습니다 (잘림 방지)
+  const showLabel = width >= 11;
+  return `<div class="bar-seg${ghost ? ' ghost' : ''}" style="width:${width}%;${ghost ? '' : 'background:' + color + ';'}"
+            title="${escapeAttr(label)}">${showLabel ? label.split(' ')[1] : ''}</div>`;
+}
+
+function renderStats() {
+  const stats = computeStats();
+  const host = document.getElementById('statsBody');
+  if (!stats.length) {
+    host.innerHTML = '<div class="figure"><div class="fig-empty">이 기간에 해당하는 이슈가 없습니다.</div></div>';
+    return;
+  }
+
+  const totalAll = stats.reduce((a, s) => a + s.total, 0);
+
+  // ① 업체별 처리 현황 — 가로 누적 막대
+  let html = `<div class="figure">
+    <h3>업체별 처리 현황</h3>
+    <p class="sub">막대 하나가 그 업체의 전체 건수입니다 · 총 ${totalAll}건</p>
+    <div class="legend">
+      <span><i style="background:${CH.done}"></i>완료</span>
+      <span><i style="background:${CH.wait}"></i>완료확인대기</span>
+      <span><i style="background:${CH.running}"></i>진행중</span>
+      <span><i style="background:var(--neutral-bg); border:1px solid var(--gridline);"></i>등록됨(미착수)</span>
+    </div>`;
+  stats.forEach(s => {
+    const pct = v => s.total ? (v / s.total) * 100 : 0;
+    html += `<div class="bar-row">
+      <div class="bar-name">${escapeHtml(s.name)}</div>
+      <div class="bar-track">
+        ${seg(pct(s.done), CH.done, '완료 ' + s.done)}
+        ${seg(pct(s.wait), CH.wait, '완료확인대기 ' + s.wait)}
+        ${seg(pct(s.running), CH.running, '진행중 ' + s.running)}
+        ${seg(pct(s.idle), null, '등록됨 ' + s.idle, true)}
+      </div>
+      <div class="bar-val">${s.total}건</div>
+    </div>`;
+  });
+  html += '</div>';
+
+  // ② 평균 완료 소요일 — 단일 계열이라 범례 없음
+  const withDays = stats.filter(s => s.avgDays !== null);
+  html += `<div class="figure">
+    <h3>평균 완료 소요일</h3>
+    <p class="sub">등록일부터 완료 승인까지 걸린 평균 일수 (완료된 건 기준)</p>`;
+  if (!withDays.length) {
+    html += '<div class="fig-empty">아직 완료된 건이 없어 계산할 수 없습니다.</div>';
+  } else {
+    const max = Math.max(...withDays.map(s => s.avgDays), 1);
+    withDays.sort((a, b) => a.avgDays - b.avgDays).forEach(s => {
+      const w = Math.max(2, (s.avgDays / max) * 100);
+      html += `<div class="bar-row">
+        <div class="bar-name">${escapeHtml(s.name)}</div>
+        <div class="bar-track" style="background:transparent;">
+          <div class="bar-seg" style="width:${w}%; background:${CH.single};"></div>
+        </div>
+        <div class="bar-val">${s.avgDays}일</div>
+      </div>`;
+    });
+  }
+  html += '</div>';
+
+  // ③ 숫자로 보기 (표)
+  html += `<div class="figure">
+    <h3>숫자로 보기</h3>
+    <p class="sub">위 그래프와 같은 데이터입니다</p>
+    <div style="overflow-x:auto;"><table class="statt">
+      <thead><tr><th>업체</th><th>전체</th><th>완료</th><th>진행중</th><th>확인대기</th><th>반려율</th><th>평균소요</th></tr></thead>
+      <tbody>${stats.map(s => `<tr>
+        <td>${escapeHtml(s.name)}</td><td>${s.total}</td><td>${s.done}</td>
+        <td>${s.running}</td><td>${s.wait}</td><td>${s.rejectRate}%</td>
+        <td>${s.avgDays !== null ? s.avgDays + '일' : '—'}</td></tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>`;
+
+  host.innerHTML = html;
+}
+
+/* ---------- render issue grid ---------- */
+function setFilter(status) {
+  currentFilter = status;
+  document.querySelectorAll('.chip[data-status]').forEach(c => c.classList.toggle('active', c.dataset.status === status));
+  renderIssues();
+}
+
+function renderIssues() {
+  const query = (document.getElementById('searchInput').value || '').trim();
+
+  // 업체 필터를 먼저 적용한 뒤 상태별 숫자를 셉니다.
+  // (업체를 골랐는데 위쪽 숫자는 전체 기준이면 헷갈리기 때문)
+  let scoped = allIssues;
+  if (companyFilter === '__none') scoped = scoped.filter(i => !i.담당업체);
+  else if (companyFilter !== '__all') scoped = scoped.filter(i => i.담당업체 === companyFilter);
+
+  const counts = { '등록됨': 0, '진행중': 0, '완료확인대기': 0, '완료': 0, '취소됨': 0 };
+  scoped.forEach(i => { if (counts[i.상태] !== undefined) counts[i.상태]++; });
+  // "전체"는 취소된 건을 뺀 숫자입니다 — 기본 화면에서 취소 건은 숨기니까요
+  counts.__all = scoped.filter(i => i.상태 !== '취소됨').length;
+  Object.keys(counts).forEach(k => {
+    const el = document.getElementById('cnt-' + k);
+    if (el) el.textContent = counts[k];
+  });
+  document.querySelector('.cancel-chip').style.display = counts['취소됨'] ? '' : 'none';
+
+  let list = scoped;
+  if (currentFilter === '__all') list = list.filter(i => i.상태 !== '취소됨');  // 기본 화면에서는 숨김
+  else list = list.filter(i => i.상태 === currentFilter);
+  if (query) list = list.filter(i =>
+    (String(i.동) + String(i.호수)).includes(query) ||
+    String(i.카테고리 || '').includes(query) ||
+    String(i.문제설명 || '').includes(query));
+
+  const grid = document.getElementById('issueGrid');
+  const empty = document.getElementById('issueEmpty');
+  empty.style.display = list.length ? 'none' : 'block';
+  empty.textContent = currentFilter === '취소됨'
+    ? '취소된 이슈가 없습니다.'
+    : (allIssues.length ? '조건에 맞는 이슈가 없습니다.'
+                        : '등록된 이슈가 없습니다. 상단의 "새 이슈 등록"으로 시작해보세요.');
+
+  grid.innerHTML = list.map(issue => {
+    const c = STATUS_COLORS[issue.상태] || STATUS_COLORS['등록됨'];
+    const thumbUrl = firstPhoto(issue.요청사진);
+    const late = overdueDays(issue);
+    const cancelled = issue.상태 === '취소됨';
+    return `
+      <div class="issue-card${late > 0 ? ' overdue' : ''}${cancelled ? ' cancelled' : ''}" onclick="openDetail('${escapeAttr(issue.issue_id)}')">
+        <div class="thumb">${thumbUrl ? photoImgHtml(thumbUrl, true) : '사진 없음'}</div>
+        <div class="ho">${unitLabel(issue)}</div>
+        <div class="cat">${escapeHtml(issue.카테고리 || '기타')} · ${escapeHtml(issue.담당업체 || '미배정')}</div>
+        <div class="badge-row">
+          <span class="badge" style="background:${c.bg}; color:${c.text};">${escapeHtml(issue.상태)}</span>
+          ${!cancelled && issue.우선순위 === '긴급' ? '<span class="badge urgent">긴급</span>' : ''}
+          ${!cancelled && late > 0 ? `<span class="badge late">${late}일 지연</span>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+  wirePhotoFallbacks(grid);
+  saveViewState();
+}
+
+/* "101" + "1034" -> "101동 1034호" (이미 동/호가 붙어 있으면 그대로 둡니다) */
+function unitLabel(issue) {
+  const d = String(issue.동 || '').trim();
+  const h = String(issue.호수 || '').trim();
+  const dl = d ? (d.endsWith('동') ? d : d + '동') : '';
+  const hl = h ? (h.endsWith('호') ? h : h + '호') : '';
+  return escapeHtml((dl + ' ' + hl).trim() || '-');
+}
+
+/* 희망완료일이 지났고 아직 안 끝난 건이면 지연 일수를 돌려줍니다. */
+function overdueDays(issue) {
+  if (!issue.희망완료일) return 0;
+  if (issue.상태 === '완료') return 0;
+  const due = new Date(issue.희망완료일);
+  if (isNaN(due.getTime())) return 0;
+  const today = new Date();
+  due.setHours(23, 59, 59, 999);
+  const diff = Math.floor((today - due) / 86400000);
+  return diff > 0 ? diff : 0;
+}
+
+function firstPhoto(csv) {
+  if (!csv) return '';
+  const parts = String(csv).split(',').filter(Boolean);
+  return parts[0] || '';
+}
+
+/* ---------- create issue ---------- */
+/* 동 목록 채우기 + 동이 바뀌면 호수 목록 갱신 + 타입 판별해서 평면도 표시 */
+let createLoc = { type: '', variant: PLAN_DEFAULT_VARIANT, shapes: [] };
+
+function initUnitPickers() {
+  document.getElementById('dongList').innerHTML =
+    Object.keys(UNIT_TYPES).sort().map(d => `<option value="${d}">`).join('');
+  const dong = document.getElementById('c_dong');
+  const ho = document.getElementById('c_ho');
+  dong.addEventListener('input', () => { refreshHoList(); updateCreatePlan(); });
+  ho.addEventListener('input', updateCreatePlan);
+  refreshHoList();
+}
+
+function refreshHoList() {
+  const d = UNIT_TYPES[normDong(document.getElementById('c_dong').value)] || {};
+  document.getElementById('hoList').innerHTML = Object.keys(d)
+    .sort((a, b) => Number(a) - Number(b))
+    .map(h => `<option value="${h}">${d[h].t}</option>`).join('');
+}
+
+function updateCreatePlan() {
+  const dong = document.getElementById('c_dong').value;
+  const ho = document.getElementById('c_ho').value;
+  const info = lookupUnit(dong, ho);
+  const badge = document.getElementById('c_typeBadge');
+  const host = document.getElementById('c_planHost');
+
+  if (!info) {
+    badge.innerHTML = '';
+    createLoc = { type: '', variant: PLAN_DEFAULT_VARIANT, shapes: [] };
+    host.innerHTML = '<div class="plan-box"><div class="plan-none">' +
+      '동·호수를 입력하면 그 세대의 평면도가 나타납니다.<br>' +
+      '골조·공용부처럼 도면이 없는 곳은 비워두고 사진으로만 지시하셔도 됩니다.</div></div>';
+    return;
+  }
+  badge.innerHTML = '<span class="plan-badge">' + escapeHtml(info.t) + '</span>';
+  // 타입이 바뀌었을 때만 초기화 (같은 세대면 찍어둔 핀 유지)
+  if (createLoc.type !== info.t) {
+    createLoc = { type: info.t, variant: PLAN_DEFAULT_VARIANT, shapes: [] };
+  }
+  renderPlan(host, createLoc, true);
+}
+
+function openCreateModal() {
+  document.getElementById('c_dong').value = '';
+  document.getElementById('c_ho').value = '';
+  document.getElementById('c_cat').value = '';
+  createLoc = { type: '', variant: PLAN_DEFAULT_VARIANT, shapes: [] };
+  document.getElementById('c_desc').value = '';
+  document.getElementById('c_instruction').value = '';
+  document.getElementById('c_due').value = '';
+  document.getElementById('c_company').value = '';
+  pendingPhotos.createPreview = [];
+  document.getElementById('createPreview').innerHTML = '';
+  updateCreatePlan();
+  document.getElementById('createOverlay').classList.add('active');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+function handlePhotoSelect(input, previewId) {
+  const files = Array.from(input.files || []);
+  const preview = document.getElementById(previewId);
+  let remaining = files.length;
+  files.forEach(file => {
+    compressImage(file).then(compressed => {
+      pendingPhotos[previewId].push(compressed);
+      const img = document.createElement('img');
+      img.src = 'data:' + compressed.mimeType + ';base64,' + compressed.data;
+      preview.appendChild(img);
+    });
+  });
+}
+
+function compressImage(file, maxDim, quality) {
+  maxDim = maxDim || 1600;
+  quality = quality || 0.72;
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = e => { img.src = e.target.result; };
+    reader.onerror = reject;
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      const base64 = dataUrl.split(',')[1];
+      resolve({ data: base64, mimeType: 'image/jpeg', name: file.name });
+    };
+    img.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function submitCreate() {
+  const dong = document.getElementById('c_dong').value.trim();
+  const ho = document.getElementById('c_ho').value.trim();
+  if (!dong || !ho) { toast('동/호수를 입력해주세요.'); return; }
+
+  const companySel = document.getElementById('c_company');
+  const companyName = companySel.value;
+  const companyContact = companyName ? (companySel.selectedOptions[0].dataset.contact || '') : '';
+
+  const body = {
+    adminPin,
+    동: dong,
+    호수: ho,
+    카테고리: document.getElementById('c_cat').value.trim(),
+    문제설명: document.getElementById('c_desc').value.trim(),
+    우선순위: document.getElementById('c_priority').value,
+    희망완료일: document.getElementById('c_due').value,
+    담당업체: companyName,
+    담당업체연락처: companyContact,
+    지시사항: document.getElementById('c_instruction').value.trim(),
+    위치: buildLoc(createLoc.type, createLoc.variant, createLoc.shapes),
+    photos: pendingPhotos.createPreview
+  };
+
+  withBusy('c_submit', '등록 중...', () =>
+    apiPost('createIssue', body).then(res => {
+      if (!res.ok) { toast(res.error || '등록 실패'); return; }
+      toast('등록되었습니다: ' + res.issue_id);
+      closeModal('createOverlay');
+      loadAll();
+    }));
+}
+
+/* ---------- 수정 · 취소 · 삭제 ---------- */
+// 서버(Code.gs)의 EDITABLE 과 같은 규칙입니다. 화면에서 미리 막아 헛수고를 줄입니다.
+const EDITABLE_BY_STATUS = {
+  '등록됨': ['동','호수','카테고리','문제설명','우선순위','희망완료일','지시사항','위치','담당업체'],
+  '진행중': ['카테고리','문제설명','우선순위','희망완료일','지시사항','위치','담당업체'],
+  '완료확인대기': ['우선순위','희망완료일','지시사항'],
+  '완료': [],
+  '취소됨': []
+};
+const EDIT_NOTE = {
+  '진행중': '업체가 이미 작업 중이라 <b>동·호수는 바꿀 수 없습니다.</b> 호수를 바꿔야 하면 취소하고 새로 등록해주세요.',
+  '완료확인대기': '업체가 완료 보고를 올린 상태라 <b>우선순위·희망완료일·지시사항만</b> 고칠 수 있습니다.'
+};
+
+let editingId = null;
+let editLoc = { type: '', variant: PLAN_DEFAULT_VARIANT, shapes: [] };
+let cancelingId = null;
+let deletingId = null;
+
+function openEditModal(issueId) {
+  const issue = allIssues.find(i => i.issue_id === issueId);
+  if (!issue) return;
+  editingId = issueId;
+  const allow = EDITABLE_BY_STATUS[issue.상태] || [];
+  if (!allow.length) { toast(`"${issue.상태}" 상태에서는 수정할 수 없습니다.`); return; }
+
+  document.getElementById('e_title').textContent = unitLabel(issue) + ' · ' + issue.issue_id + ' 수정';
+  const note = document.getElementById('e_note');
+  if (EDIT_NOTE[issue.상태]) { note.innerHTML = EDIT_NOTE[issue.상태]; note.style.display = 'block'; }
+  else { note.style.display = 'none'; }
+
+  const set = (id, val, field) => {
+    const el = document.getElementById(id);
+    el.value = val == null ? '' : val;
+    const wrap = el.closest('.field');
+    const ok = allow.indexOf(field) >= 0;
+    el.disabled = !ok;
+    if (wrap) wrap.style.opacity = ok ? '1' : '.45';
+  };
+  set('e_dong', issue.동, '동');
+  set('e_ho', issue.호수, '호수');
+  set('e_cat', issue.카테고리, '카테고리');
+  set('e_desc', issue.문제설명, '문제설명');
+  set('e_priority', issue.우선순위 || '보통', '우선순위');
+  set('e_due', issue.희망완료일, '희망완료일');
+  set('e_instruction', issue.지시사항, '지시사항');
+
+  const sel = document.getElementById('e_company');
+  sel.innerHTML = '<option value="">— 미배정 —</option>' +
+    companies.map(c => `<option value="${escapeAttr(c.name)}" data-contact="${escapeAttr(c.contact||'')}">${escapeHtml(c.name)}</option>`).join('');
+  set('e_company', issue.담당업체 || '', '담당업체');
+
+  // 도면
+  const canPlan = allow.indexOf('위치') >= 0;
+  const saved = parseLoc(issue.위치);
+  const info = lookupUnit(issue.동, issue.호수);
+  document.getElementById('e_typeBadge').innerHTML =
+    info ? '<span class="plan-badge">' + escapeHtml(info.t) + '</span>' : '';
+  if (saved && saved.shapes.length) {
+    editLoc = { type: saved.type, variant: saved.variant, shapes: saved.shapes.slice() };
+  } else if (info) {
+    editLoc = { type: info.t, variant: PLAN_DEFAULT_VARIANT, shapes: [] };
+  } else {
+    editLoc = { type: '', variant: PLAN_DEFAULT_VARIANT, shapes: [] };
+  }
+  document.getElementById('e_planField').style.display = canPlan ? '' : 'none';
+  if (canPlan) renderPlan(document.getElementById('e_planHost'), editLoc, true);
+
+  document.getElementById('editOverlay').classList.add('active');
+}
+
+function submitEdit() {
+  const issue = allIssues.find(i => i.issue_id === editingId);
+  if (!issue) return;
+  const allow = EDITABLE_BY_STATUS[issue.상태] || [];
+  const body = { adminPin, issue_id: editingId };
+  const grab = (field, id) => {
+    if (allow.indexOf(field) < 0) return;
+    const el = document.getElementById(id);
+    body[field] = (el.value || '').trim();
+  };
+  grab('동','e_dong'); grab('호수','e_ho'); grab('카테고리','e_cat');
+  grab('문제설명','e_desc'); grab('우선순위','e_priority');
+  grab('희망완료일','e_due'); grab('지시사항','e_instruction');
+  if (allow.indexOf('담당업체') >= 0) {
+    const sel = document.getElementById('e_company');
+    body.담당업체 = sel.value;
+    body.담당업체연락처 = sel.value ? (sel.selectedOptions[0].dataset.contact || '') : '';
+  }
+  if (allow.indexOf('위치') >= 0) {
+    body.위치 = buildLoc(editLoc.type, editLoc.variant, editLoc.shapes);
+  }
+  if (body.동 !== undefined && (!body.동 || !body.호수)) { toast('동/호수를 입력해주세요.'); return; }
+
+  withBusy('e_submit', '저장 중...', () =>
+    apiPost('updateIssue', body).then(res => {
+      if (!res.ok) { toast(res.error || '수정 실패'); return; }
+      toast(res.changed && res.changed.length ? '수정되었습니다.' : '바뀐 내용이 없습니다.');
+      closeModal('editOverlay');
+      closeModal('detailOverlay');
+      loadAll();
+    }));
+}
+
+function askCancel(issueId) {
+  const issue = allIssues.find(i => i.issue_id === issueId);
+  if (!issue) return;
+  cancelingId = issueId;
+  document.getElementById('x_title').textContent = unitLabel(issue) + ' · ' + issueId + ' 취소';
+  document.getElementById('x_reason').value = '';
+  document.getElementById('cancelOverlay').classList.add('active');
+}
+
+function submitCancel() {
+  const reason = document.getElementById('x_reason').value.trim();
+  if (!reason) { toast('취소 사유를 입력해주세요.'); return; }
+  withBusy('x_submit', '처리 중...', () =>
+    apiPost('cancelIssue', { adminPin, issue_id: cancelingId, 취소사유: reason }).then(res => {
+      if (!res.ok) { toast(res.error || '취소 실패'); return; }
+      toast('취소 처리했습니다. "취소함"에서 볼 수 있습니다.');
+      closeModal('cancelOverlay');
+      closeModal('detailOverlay');
+      loadAll();
+    }));
+}
+
+function askDelete(issueId) {
+  const issue = allIssues.find(i => i.issue_id === issueId);
+  if (!issue) return;
+  deletingId = issueId;
+  document.getElementById('d_delTarget').textContent = unitLabel(issue) + ' · ' + issueId;
+  document.getElementById('delOverlay').classList.add('active');
+}
+
+function submitDelete() {
+  withBusy('del_submit', '삭제 중...', () =>
+    apiPost('deleteIssue', { adminPin, issue_id: deletingId }).then(res => {
+      if (!res.ok) { toast(res.error || '삭제 실패'); return; }
+      toast('삭제했습니다.');
+      closeModal('delOverlay');
+      closeModal('detailOverlay');
+      loadAll();
+    }));
+}
+
+/* ---------- 전송 중 버튼 잠금 ---------- */
+// 연타하면 같은 건이 여러 개 만들어지므로, 응답이 올 때까지 버튼을 잠급니다.
+function withBusy(btnId, label, fn) {
+  const btn = document.getElementById(btnId);
+  if (btn) {
+    if (btn.dataset.busy === '1') return;      // 이미 보내는 중이면 무시
+    btn.dataset.busy = '1';
+    btn.dataset.label = btn.textContent;
+    btn.textContent = label;
+    btn.disabled = true;
+  }
+  toast(label);
+  const done = () => {
+    if (!btn) return;
+    btn.dataset.busy = '';
+    btn.textContent = btn.dataset.label || btn.textContent;
+    btn.disabled = false;
+  };
+  let p;
+  try { p = fn(); } catch (e) { done(); throw e; }
+  return Promise.resolve(p)
+    .catch(() => toast('접속에 실패했습니다. 잠시 후 다시 시도해주세요.'))
+    .then(done);
+}
+
+/* ---------- 보던 조건 기억 ---------- */
+function saveViewState() {
+  try {
+    localStorage.setItem('as_admin_view', JSON.stringify({
+      status: currentFilter, company: companyFilter,
+      q: (document.getElementById('searchInput') || {}).value || ''
+    }));
+  } catch (e) {}
+}
+
+function restoreViewState() {
+  try {
+    const raw = localStorage.getItem('as_admin_view');
+    if (!raw) return;
+    const v = JSON.parse(raw);
+    if (v.status) currentFilter = v.status;
+    if (v.company) companyFilter = v.company;
+    if (v.q) document.getElementById('searchInput').value = v.q;
+    document.querySelectorAll('.chip[data-status]').forEach(c =>
+      c.classList.toggle('active', c.dataset.status === currentFilter));
+  } catch (e) {}
+}
+
+/* ---------- 자동 로그아웃 ---------- */
+// 현장 공용 PC에서 다음 사람이 그대로 들어가는 것을 막습니다.
+const IDLE_LIMIT_MS = 30 * 60 * 1000;   // 30분
+let idleTimer = null;
+function resetIdleTimer() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    localStorage.removeItem('as_admin_pin');
+    alert('30분 동안 사용이 없어 자동 로그아웃되었습니다.');
+    location.reload();
+  }, IDLE_LIMIT_MS);
+}
+['click', 'keydown', 'touchstart'].forEach(ev =>
+  document.addEventListener(ev, resetIdleTimer, { passive: true }));
+
+/* ---------- issue detail ---------- */
+let detailPhotos = { reject: [] };
+let detailLoc = { type: '', variant: PLAN_DEFAULT_VARIANT, shapes: [] };
+
+function openDetail(issueId) {
+  const issue = allIssues.find(i => i.issue_id === issueId);
+  if (!issue) return;
+  const late = overdueDays(issue);
+  document.getElementById('d_title').innerHTML =
+    unitLabel(issue) + ' · ' + escapeHtml(issue.issue_id) +
+    (late > 0 ? ` <span class="badge late">${late}일 지연</span>` : '');
+
+  const reqPhotos = String(issue.요청사진 || '').split(',').filter(Boolean);
+  const donePhotos = String(issue.완료사진 || '').split(',').filter(Boolean);
+
+  const cancelled = issue.상태 === '취소됨';
+  const editable = (EDITABLE_BY_STATUS[issue.상태] || []).length > 0;
+
+  let html = '';
+  html += '<div class="detail-actions">';
+  if (editable) html += `<button type="button" class="mini" onclick="openEditModal('${escapeAttr(issue.issue_id)}')">✏️ 수정</button>`;
+  if (!cancelled && issue.상태 !== '완료') {
+    html += `<button type="button" class="mini warn" onclick="askCancel('${escapeAttr(issue.issue_id)}')">취소</button>`;
+  }
+  if (cancelled) {
+    html += `<button type="button" class="mini danger" onclick="askDelete('${escapeAttr(issue.issue_id)}')">🗑 완전 삭제</button>`;
+  }
+  html += '</div>';
+
+  if (cancelled) {
+    html += `<div class="cancel-note"><b>취소된 건입니다.</b><br>사유: ${escapeHtml(issue.취소사유 || '-')}</div>`;
+  }
+
+  html += `
+    <div class="detail-row"><b>상태:</b> ${escapeHtml(issue.상태)}</div>
+    <div class="detail-row"><b>카테고리:</b> ${escapeHtml(issue.카테고리 || '-')} · <b>우선순위:</b> ${escapeHtml(issue.우선순위 || '-')}</div>
+    <div class="detail-row"><b>문제설명:</b> ${escapeHtml(issue.문제설명 || '-')}</div>
+    <div id="d_planHost"></div>
+    <div class="compare-photos">
+      ${photoBoxHtml(reqPhotos, '요청 사진')}
+    </div>
+  `;
+
+  if (cancelled) {
+    html += `
+      <div class="detail-row"><b>담당업체:</b> ${escapeHtml(issue.담당업체 || '미배정')}</div>
+      <div class="detail-row"><b>지시사항:</b> ${escapeHtml(issue.지시사항||'-')}</div>
+    `;
+  } else if (!issue.담당업체) {
+    // 미배정 → 배정 폼
+    html += `
+      <div class="field"><label>담당 업체</label>
+        <select id="assign_company">
+          <option value="">선택해주세요</option>
+          ${companies.map(c => `<option value="${escapeAttr(c.name)}" data-contact="${escapeAttr(c.contact||'')}">${escapeHtml(c.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>우선순위</label>
+          <select id="assign_priority">
+            <option ${issue.우선순위==='긴급'?'selected':''}>긴급</option>
+            <option ${(!issue.우선순위||issue.우선순위==='보통')?'selected':''}>보통</option>
+            <option ${issue.우선순위==='낮음'?'selected':''}>낮음</option>
+          </select>
+        </div>
+        <div class="field"><label>희망완료일</label><input id="assign_due" type="date" value="${escapeAttr(issue.희망완료일||'')}"></div>
+      </div>
+      <div class="field"><label>작업 지시사항</label><textarea id="assign_instruction">${escapeHtml(issue.지시사항||'')}</textarea></div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="a_submit" onclick="submitAssign('${escapeAttr(issue.issue_id)}')">업체에게 지시 보내기</button>
+      </div>
+    `;
+  } else {
+    html += `
+      <div class="detail-row"><b>담당업체:</b> ${escapeHtml(issue.담당업체)} (${escapeHtml(issue.담당업체연락처||'-')})</div>
+      <div class="detail-row"><b>지시사항:</b> ${escapeHtml(issue.지시사항||'-')}</div>
+      <div class="detail-row"><b>희망완료일:</b> ${escapeHtml(issue.희망완료일||'-')}</div>
+    `;
+  }
+
+  if (!cancelled && issue.상태 === '완료확인대기') {
+    html += `
+      <div class="compare-photos">${photoBoxHtml(donePhotos, '완료 사진')}</div>
+      <div class="detail-row"><b>업체 메모:</b> ${escapeHtml(issue.업체메모||'-')}</div>
+      <div class="field"><label>반려 사유 (반려 시 입력)</label><textarea id="reject_reason"></textarea></div>
+      <div class="modal-actions">
+        <button class="btn-reject" id="cf_reject" onclick="submitConfirm('${escapeAttr(issue.issue_id)}', false)">반려</button>
+        <button class="btn-approve" id="cf_approve" onclick="submitConfirm('${escapeAttr(issue.issue_id)}', true)">완료 승인</button>
+      </div>
+    `;
+  } else if (!cancelled && issue.상태 === '완료') {
+    html += `
+      <div class="compare-photos">${photoBoxHtml(donePhotos, '완료 사진')}</div>
+      <div class="detail-row"><b>확인자:</b> ${escapeHtml(issue.확인자||'-')} · <b>확인일:</b> ${formatDate(issue.확인일)}</div>
+    `;
+  } else if (!cancelled && issue.반려사유) {
+    html += `<div class="detail-row"><b>최근 반려 사유:</b> ${escapeHtml(issue.반려사유)}</div>`;
+  }
+
+  if (issue.수정이력) {
+    html += `<details class="history"><summary>변경 이력</summary><pre>${escapeHtml(issue.수정이력)}</pre></details>`;
+  }
+
+  const body = document.getElementById('d_body');
+  body.innerHTML = html;
+  wirePhotoFallbacks(body);
+
+  // 도면 위치: 이미 찍혀 있으면 보여주고, 아직 없으면 여기서 찍을 수 있게 합니다.
+  const planHost = document.getElementById('d_planHost');
+  const saved = parseLoc(issue.위치);
+  const info = lookupUnit(issue.동, issue.호수);
+  if (saved && saved.shapes.length) {
+    detailLoc = { type: saved.type, variant: saved.variant, shapes: saved.shapes.slice() };
+    planHost.innerHTML = '<div class="detail-row" style="margin-top:10px;"><b>도면 위치</b> ' +
+      '<span class="plan-badge">' + escapeHtml(saved.type) + ' · ' + escapeHtml(saved.variant) + '</span></div>' +
+      '<div id="d_planInner"></div>';
+    renderPlan(document.getElementById('d_planInner'), detailLoc, false);
+  } else if (info && !issue.담당업체 && !cancelled) {
+    // 아직 배정 전이면 이 자리에서 위치를 지정할 수 있게
+    detailLoc = { type: info.t, variant: PLAN_DEFAULT_VARIANT, shapes: [] };
+    planHost.innerHTML = '<div class="detail-row" style="margin-top:10px;"><b>도면 위치</b> ' +
+      '<span style="color:var(--text-muted);">아직 표시 안 됨 — 아래에서 찍으면 배정할 때 같이 저장됩니다</span></div>' +
+      '<div id="d_planInner"></div>';
+    renderPlan(document.getElementById('d_planInner'), detailLoc, true);
+  } else {
+    detailLoc = { type: '', variant: PLAN_DEFAULT_VARIANT, shapes: [] };
+    planHost.innerHTML = '';
+  }
+
+  document.getElementById('detailOverlay').classList.add('active');
+}
+
+function photoBoxHtml(urls, label) {
+  if (!urls.length) return `<div class="photo-box"><div class="none">${label} 없음</div></div>`;
+  return urls.map(u =>
+    `<div class="photo-box">${photoImgHtml(u)}<div class="cap">${label}</div></div>`
+  ).join('');
+}
+
+function submitAssign(issueId) {
+  const sel = document.getElementById('assign_company');
+  const companyName = sel.value;
+  if (!companyName) { toast('업체를 선택해주세요.'); return; }
+  const companyContact = sel.selectedOptions[0].dataset.contact || '';
+  const body = {
+    adminPin,
+    issue_id: issueId,
+    담당업체: companyName,
+    담당업체연락처: companyContact,
+    우선순위: document.getElementById('assign_priority').value,
+    희망완료일: document.getElementById('assign_due').value,
+    지시사항: document.getElementById('assign_instruction').value.trim(),
+    위치: buildLoc(detailLoc.type, detailLoc.variant, detailLoc.shapes)
+  };
+  withBusy('a_submit', '배정 중...', () =>
+    apiPost('assignIssue', body).then(res => {
+      if (!res.ok) { toast(res.error || '배정 실패'); return; }
+      toast('배정되었습니다.');
+      closeModal('detailOverlay');
+      loadAll();
+    }));
+}
+
+function submitConfirm(issueId, approve) {
+  const reason = document.getElementById('reject_reason') ? document.getElementById('reject_reason').value.trim() : '';
+  if (!approve && !reason) { toast('반려 사유를 입력해주세요.'); return; }
+  const body = { adminPin, issue_id: issueId, approve, 반려사유: reason, 확인자: '관리팀' };
+  withBusy(approve ? 'cf_approve' : 'cf_reject', approve ? '승인 처리 중...' : '반려 처리 중...', () =>
+    apiPost('confirmCompletion', body).then(res => {
+      if (!res.ok) { toast(res.error || '처리 실패'); return; }
+      toast(approve ? '완료 승인되었습니다.' : '반려 처리되었습니다.');
+      closeModal('detailOverlay');
+      loadAll();
+    }));
+}
+
+/* =======================================================================
+   도면 위치 표시
+   - 평면도 이미지는 옵션 현황 대시보드와 같은 저장소의 images/ 폴더를 씁니다.
+     (구글 서버를 안 거치므로 빠릅니다)
+   - 위치는 "타입|기본형또는확장형|x,y;x,y" 형태의 짧은 글자로 저장합니다.
+     좌표는 이미지 크기와 무관한 비율(0~1)이라 휴대폰에서 찍고 PC에서 봐도 같은 자리입니다.
+   ======================================================================= */
+var UNIT_TYPES = {"101":{"201":{"t":"59C","x":1},"202":{"t":"52A","x":1},"203":{"t":"55A","x":1},"204":{"t":"59A","x":1},"205":{"t":"59A","x":1},"301":{"t":"59C","x":1},"302":{"t":"52A","x":1},"303":{"t":"55A","x":1},"304":{"t":"59A","x":1},"305":{"t":"59A","x":1},"401":{"t":"59C","x":1},"402":{"t":"52A","x":0},"403":{"t":"55A","x":1},"404":{"t":"59A","x":1},"405":{"t":"59A","x":1},"501":{"t":"59C","x":1},"502":{"t":"52A","x":0},"503":{"t":"55A","x":1},"504":{"t":"59A","x":1},"505":{"t":"59A","x":1},"601":{"t":"59C","x":1},"602":{"t":"52A","x":0},"603":{"t":"55A","x":1},"604":{"t":"59A","x":1},"605":{"t":"59A","x":1},"701":{"t":"59C","x":1},"702":{"t":"52A","x":0},"703":{"t":"55A","x":1},"704":{"t":"59A","x":1},"705":{"t":"59A","x":1},"801":{"t":"59C","x":1},"802":{"t":"52A","x":0},"803":{"t":"55A","x":1},"804":{"t":"59A","x":1},"805":{"t":"59A","x":1},"901":{"t":"59C","x":1},"902":{"t":"52A","x":0},"903":{"t":"55A","x":1},"904":{"t":"59A","x":1},"905":{"t":"59A","x":1},"1001":{"t":"59C","x":1},"1002":{"t":"52A","x":0},"1003":{"t":"55A","x":1},"1004":{"t":"59A","x":1},"1005":{"t":"59A","x":1},"1101":{"t":"59C","x":1},"1102":{"t":"52A","x":1},"1103":{"t":"55A","x":1},"1104":{"t":"59A","x":1},"1105":{"t":"59A","x":1},"1201":{"t":"59D","x":1},"1202":{"t":"52A","x":1},"1203":{"t":"55A","x":1},"1204":{"t":"59A","x":1},"1205":{"t":"59A","x":1},"1301":{"t":"59D","x":1},"1302":{"t":"52A","x":0},"1303":{"t":"55A","x":1},"1304":{"t":"59A","x":1},"1305":{"t":"59A","x":1},"1401":{"t":"59D","x":1},"1402":{"t":"52A","x":0},"1403":{"t":"55A","x":1},"1404":{"t":"59A","x":1},"1405":{"t":"59A","x":1},"1501":{"t":"59D","x":1},"1502":{"t":"43","x":1},"1503":{"t":"55A","x":1},"1504":{"t":"59A","x":1},"1505":{"t":"59A","x":1},"1601":{"t":"48B","x":1},"1603":{"t":"59F","x":1},"1604":{"t":"59A","x":1},"1605":{"t":"48A","x":1}},"102":{"201":{"t":"68","x":0},"202":{"t":"79","x":0},"203":{"t":"84","x":0},"204":{"t":"65A","x":0},"205":{"t":"65B","x":0},"301":{"t":"68","x":0},"302":{"t":"79","x":0},"303":{"t":"84","x":0},"304":{"t":"65A","x":0},"305":{"t":"65B","x":0},"401":{"t":"68","x":0},"402":{"t":"79","x":0},"403":{"t":"84","x":0},"404":{"t":"65A","x":0},"405":{"t":"65B","x":0},"501":{"t":"68","x":0},"502":{"t":"79","x":0},"503":{"t":"84","x":0},"504":{"t":"65A","x":0},"505":{"t":"65B","x":0},"601":{"t":"68","x":0},"602":{"t":"79","x":0},"603":{"t":"84","x":0},"604":{"t":"65A","x":0},"605":{"t":"65B","x":0},"701":{"t":"55B","x":1},"702":{"t":"59B","x":1},"703":{"t":"59E","x":1},"704":{"t":"52B","x":1},"705":{"t":"52C","x":0},"801":{"t":"55B","x":1},"802":{"t":"59B","x":1},"803":{"t":"59E","x":1},"804":{"t":"52B","x":1},"805":{"t":"52C","x":0},"901":{"t":"55B","x":1},"902":{"t":"59B","x":1},"903":{"t":"59E","x":1},"904":{"t":"52B","x":1},"905":{"t":"52C","x":0},"1001":{"t":"55B","x":1},"1002":{"t":"59B","x":1},"1003":{"t":"59E","x":1},"1004":{"t":"52B","x":1},"1005":{"t":"52C","x":1},"1101":{"t":"55B","x":1},"1102":{"t":"59B","x":1},"1103":{"t":"59E","x":1},"1104":{"t":"52B","x":1},"1105":{"t":"52C","x":0},"1201":{"t":"55B","x":1},"1202":{"t":"59B","x":1},"1203":{"t":"59E","x":1},"1204":{"t":"52B","x":1},"1205":{"t":"52C","x":0},"1301":{"t":"55B","x":1},"1302":{"t":"59B","x":1},"1303":{"t":"59E","x":1},"1401":{"t":"55B","x":1},"1402":{"t":"59B","x":1},"1403":{"t":"59E","x":1},"1404":{"t":"52B","x":1},"1501":{"t":"55B","x":1},"1502":{"t":"59B","x":1},"1503":{"t":"59E","x":1},"1504":{"t":"52B","x":1},"1601":{"t":"55B","x":1},"1602":{"t":"59B","x":1},"1603":{"t":"59E","x":1},"1604":{"t":"52B","x":1},"1701":{"t":"55B","x":1},"1702":{"t":"59B","x":1},"1703":{"t":"59E","x":1},"1704":{"t":"52B","x":1},"1801":{"t":"55B","x":1},"1802":{"t":"59B","x":1},"1803":{"t":"59E","x":1},"1804":{"t":"52B","x":1},"1901":{"t":"55B","x":1},"1902":{"t":"59B","x":1},"1903":{"t":"59E","x":1}}};
+
+var PLAN_DIR = (window.AS_CONFIG && window.AS_CONFIG.planDir) || 'images/';
+var PLAN_EXTS = ['jpg', 'jpeg', 'png', 'webp'];
+var PLAN_DEFAULT_VARIANT = '확장형';   // 도면은 확장형 기준
+var planSrcCache = {};
+
+function normDong(v) { return String(v == null ? '' : v).replace(/동\s*$/, '').trim(); }
+function normHo(v)   { return String(v == null ? '' : v).replace(/호\s*$/, '').trim(); }
+
+/** 동/호수로 타입을 찾습니다. 못 찾으면 null */
+function lookupUnit(dong, ho) {
+  var d = UNIT_TYPES[normDong(dong)];
+  if (!d) return null;
+  return d[normHo(ho)] || null;
+}
+
+/** 해당 타입/변형의 평면도 파일이 실제로 있는지 확장자를 바꿔가며 확인 */
+function planProbe(type, variant) {
+  var key = type + '|' + variant;
+  if (Object.prototype.hasOwnProperty.call(planSrcCache, key)) {
+    return Promise.resolve(planSrcCache[key]);
+  }
+  return new Promise(function (resolve) {
+    var i = 0;
+    (function next() {
+      if (i >= PLAN_EXTS.length) { planSrcCache[key] = null; resolve(null); return; }
+      var src = PLAN_DIR + encodeURIComponent(type + '_' + variant) + '.' + PLAN_EXTS[i++];
+      var img = new Image();
+      img.onload = function () { planSrcCache[key] = src; resolve(src); };
+      img.onerror = next;
+      img.src = src;
+    })();
+  });
+}
+
+function parseLoc(s) {
+  if (!s) return null;
+  var p = String(s).split('|');
+  if (p.length < 3) return null;
+  var body = p[2] || '';
+  var shapes = [];
+  // "R:x,y,w,h;..." 는 영역, 그냥 "x,y;..." 는 예전 방식(핀)입니다.
+  var isRegion = body.indexOf('R:') === 0;
+  if (isRegion) body = body.slice(2);
+  body.split(';').forEach(function (seg) {
+    if (!seg) return;
+    var v = seg.split(',').map(parseFloat);
+    if (isRegion) {
+      if (v.length >= 4 && v.every(isFinite)) {
+        shapes.push({ t: 'r', x: v[0], y: v[1], w: v[2], h: v[3] });
+      }
+    } else if (v.length >= 2 && isFinite(v[0]) && isFinite(v[1])) {
+      shapes.push({ t: 'p', x: v[0], y: v[1] });
+    }
+  });
+  return { type: p[0], variant: p[1] || '기본형', shapes: shapes };
+}
+
+function buildLoc(type, variant, shapes) {
+  if (!type || !shapes || !shapes.length) return '';
+  var f = function (v) { return v.toFixed(3); };
+  // 하나라도 영역이 있으면 영역 형식으로 저장합니다 (핀은 아주 작은 영역으로 변환)
+  var anyRegion = shapes.some(function (s) { return s.t === 'r'; });
+  if (!anyRegion) {
+    return type + '|' + variant + '|' +
+      shapes.map(function (s) { return f(s.x) + ',' + f(s.y); }).join(';');
+  }
+  return type + '|' + variant + '|R:' + shapes.map(function (s) {
+    if (s.t === 'r') return [s.x, s.y, s.w, s.h].map(f).join(',');
+    return [Math.max(0, s.x - 0.02), Math.max(0, s.y - 0.02), 0.04, 0.04].map(f).join(',');
+  }).join(';');
+}
+
+function shapesHtml(shapes) {
+  return shapes.map(function (s, i) {
+    if (s.t === 'r') {
+      return '<div class="plan-rgn" style="left:' + (s.x * 100) + '%; top:' + (s.y * 100) +
+             '%; width:' + (s.w * 100) + '%; height:' + (s.h * 100) + '%;">' +
+             '<span class="r-num">' + (i + 1) + '</span></div>';
+    }
+    return '<div class="plan-pin" style="left:' + (s.x * 100) + '%; top:' + (s.y * 100) + '%;">' +
+           '<div class="p-dot"></div><div class="p-num">' + (i + 1) + '</div></div>';
+  }).join('');
+}
+
+/* ---- 영역 드래그 (작은 도면 · 확대 화면 공통) ----
+   같은 요소에 핸들러가 두 번 붙으면 한 번 드래그에 표시가 두 개씩 쌓입니다.
+   (도면을 다시 그리거나 '크게 보기'를 다시 열 때마다 붙었던 것이 원인)
+   그래서 붙이기 전에 예전 핸들러를 반드시 떼어냅니다. */
+function detachRegionDrag(box) {
+  if (box && typeof box.__dragOff === 'function') box.__dragOff();
+}
+
+function attachRegionDrag(box, state, onCommit) {
+  detachRegionDrag(box);
+  var drag = null;
+  var busy = false;
+
+  function rel(ev) {
+    var r = box.getBoundingClientRect();
+    var t = (ev.touches && ev.touches.length) ? ev.touches[0]
+          : (ev.changedTouches && ev.changedTouches.length) ? ev.changedTouches[0] : ev;
+    if (typeof t.clientX !== 'number') return null;
+    return { x: Math.min(1, Math.max(0, (t.clientX - r.left) / r.width)),
+             y: Math.min(1, Math.max(0, (t.clientY - r.top) / r.height)) };
+  }
+  function boxOf(x1, y1, x2, y2) {
+    return { t: 'r', x: Math.min(x1, x2), y: Math.min(y1, y2),
+             w: Math.abs(x2 - x1), h: Math.abs(y2 - y1) };
+  }
+  function preview(b) {
+    var old = box.querySelector('.plan-rgn.preview');
+    if (old) old.remove();
+    if (!b) return;
+    var el = document.createElement('div');
+    el.className = 'plan-rgn preview';
+    el.style.left = (b.x * 100) + '%'; el.style.top = (b.y * 100) + '%';
+    el.style.width = (b.w * 100) + '%'; el.style.height = (b.h * 100) + '%';
+    box.appendChild(el);
+  }
+  function onDown(ev) {
+    if (box.dataset.drawoff === '1') return;          // 이동 모드일 때는 무시
+    if (ev.target.closest('[data-plan-zoom]')) return;
+    var p = rel(ev); if (!p) return;
+    drag = { sx: p.x, sy: p.y };
+    if (ev.cancelable) ev.preventDefault();
+  }
+  function onMove(ev) {
+    if (!drag) return;
+    var p = rel(ev); if (!p) return;
+    preview(boxOf(drag.sx, drag.sy, p.x, p.y));
+    if (ev.cancelable) ev.preventDefault();
+  }
+  // 방금 찍은 것과 사실상 같은 자리면 무시 (중복 방지 2중 장치)
+  function sameAsLast(b) {
+    var last = state.shapes[state.shapes.length - 1];
+    if (!last || last.t !== b.t) return false;
+    return Math.abs(last.x - b.x) + Math.abs(last.y - b.y) +
+           Math.abs((last.w || 0) - (b.w || 0)) +
+           Math.abs((last.h || 0) - (b.h || 0)) < 0.006;
+  }
+  function onUp(ev) {
+    if (!drag) return;
+    var p = rel(ev);
+    var b = p ? boxOf(drag.sx, drag.sy, p.x, p.y) : null;
+    drag = null;
+    preview(null);
+    if (!b || busy) return;
+    // 터치 뒤에 따라오는 가짜 마우스 이벤트로 두 번 들어오는 것도 막습니다.
+    if (ev.cancelable) ev.preventDefault();
+    // 거의 안 움직였으면 "점 찍기"로 처리
+    var shape = (b.w < 0.025 || b.h < 0.025)
+      ? { t: 'p', x: b.x + b.w / 2, y: b.y + b.h / 2 }
+      : b;
+    if (sameAsLast(shape)) return;
+    busy = true;
+    try {
+      state.shapes.push(shape);
+      if (onCommit) onCommit();
+    } finally { busy = false; }
+  }
+
+  box.addEventListener('mousedown', onDown);
+  box.addEventListener('touchstart', onDown, { passive: false });
+  window.addEventListener('mousemove', onMove);
+  box.addEventListener('touchmove', onMove, { passive: false });
+  window.addEventListener('mouseup', onUp);
+  box.addEventListener('touchend', onUp);
+
+  box.__dragOff = function () {
+    box.removeEventListener('mousedown', onDown);
+    box.removeEventListener('touchstart', onDown);
+    window.removeEventListener('mousemove', onMove);
+    box.removeEventListener('touchmove', onMove);
+    window.removeEventListener('mouseup', onUp);
+    box.removeEventListener('touchend', onUp);
+    box.__dragOff = null;
+  };
+}
+
+/* ---- 도면 크게 보기 ---- */
+function ensurePlanZoom() {
+  if (document.getElementById('planZoom')) return;
+  var z = document.createElement('div');
+  z.id = 'planZoom';
+  z.className = 'plan-zoom';
+  z.innerHTML = '<button type="button" class="plan-zoom-close" aria-label="닫기">✕</button>' +
+                '<div class="plan-zoom-tools" id="planZoomTools"></div>' +
+                '<div class="plan-zoom-inner"><div class="plan-zoom-stage"></div></div>';
+  document.body.appendChild(z);
+  var closeZoom = function () {
+    z.classList.remove('open');
+    detachRegionDrag(z.querySelector('.plan-zoom-stage'));   // 닫을 때 핸들러도 같이 정리
+  };
+  z.querySelector('.plan-zoom-close').addEventListener('click', closeZoom);
+  z.addEventListener('click', function (e) { if (e.target === z) closeZoom(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeZoom();
+  });
+}
+
+/**
+ * 도면을 크게 띄웁니다.
+ * pickable 이면 확대한 상태에서도 드래그해서 범위를 표시할 수 있습니다.
+ */
+function openPlanZoom(src, state, pickable, onCommit) {
+  ensurePlanZoom();
+  var z = document.getElementById('planZoom');
+  var stageWrap = z.querySelector('.plan-zoom-stage');
+  var tools = z.querySelector('.plan-zoom-tools');
+  var drawMode = false;    // 기본은 "이동" — 확대한 화면을 손으로 움직일 수 있게
+
+  function draw() {
+    stageWrap.innerHTML = '<img src="' + escapeAttr(src) + '" alt="평면도 크게 보기">' +
+                          shapesHtml(state.shapes);
+    stageWrap.dataset.drawoff = drawMode ? '0' : '1';
+    stageWrap.classList.toggle('drawing', drawMode);
+    if (pickable) renderTools();
+  }
+
+  function renderTools() {
+    tools.innerHTML =
+      '<button type="button" class="zbtn" data-mode="pan"' + (drawMode ? '' : ' aria-pressed="true"') + '>✋ 이동</button>' +
+      '<button type="button" class="zbtn" data-mode="draw"' + (drawMode ? ' aria-pressed="true"' : '') + '>✏️ 표시</button>' +
+      '<span class="zsep"></span>' +
+      '<button type="button" class="zbtn" data-z-undo="1">되돌리기</button>' +
+      '<button type="button" class="zbtn" data-z-clear="1">모두 지우기</button>' +
+      '<span class="zcount">' + state.shapes.length + '곳</span>';
+    tools.querySelectorAll('[data-mode]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        drawMode = b.dataset.mode === 'draw';
+        draw();
+      });
+    });
+    tools.querySelector('[data-z-undo]').addEventListener('click', function () {
+      state.shapes.pop(); draw(); if (onCommit) onCommit();
+    });
+    tools.querySelector('[data-z-clear]').addEventListener('click', function () {
+      state.shapes = []; draw(); if (onCommit) onCommit();
+    });
+  }
+
+  tools.style.display = pickable ? '' : 'none';
+  draw();
+  if (pickable) {
+    attachRegionDrag(stageWrap, state, function () {
+      draw();
+      if (onCommit) onCommit();
+    });
+  } else {
+    // 표시 못 하는 도면인데 예전 핸들러가 남아 있으면 엉뚱한 곳에 표시가 쌓입니다.
+    detachRegionDrag(stageWrap);
+  }
+  z.classList.add('open');
+}
+
+/**
+ * 평면도를 그립니다.
+ *  host     : 그려 넣을 요소
+ *  state    : { type, variant, shapes }
+ *  pickable : true면 드래그해서 영역을 표시할 수 있음
+ */
+function renderPlan(host, state, pickable, onChange) {
+  if (!host) return;
+  detachRegionDrag(host.querySelector('.plan-box'));   // 다시 그리기 전에 예전 핸들러 정리
+  if (!state.shapes) state.shapes = [];
+  if (!state || !state.type) {
+    host.innerHTML = '<div class="plan-box"><div class="plan-none">' +
+      '동·호수를 입력하면 그 세대의 평면도가 나타납니다.<br>' +
+      '골조·공용부처럼 도면이 없는 곳은 비워두고 사진으로만 지시하셔도 됩니다.</div></div>';
+    return;
+  }
+  host.innerHTML = '<div class="plan-box"><div class="plan-none">평면도 불러오는 중…</div></div>';
+
+  // 도면은 확장형 기준으로 보여줍니다.
+  // 오피스텔처럼 확장형 도면이 없는 타입은 자동으로 기본형으로 대체합니다.
+  planProbe(state.type, state.variant).then(function (src) {
+    if (!src && state.variant !== '기본형') {
+      state.variant = '기본형';
+      return planProbe(state.type, '기본형');
+    }
+    return src;
+  }).then(function (src) {
+    if (!src) {
+      host.innerHTML = '<div class="plan-box"><div class="plan-none">' +
+        '<b>' + escapeHtml(state.type) + '</b> 타입 평면도가 아직 없습니다.<br>' +
+        'images 폴더에 <b>' + escapeHtml(state.type) + '_기본형.jpg</b> 로 올리면 바로 표시됩니다.' +
+        '</div></div>';
+      return;
+    }
+    var html = '<div class="plan-box' + (pickable ? ' pickable' : '') + '">' +
+               '<img src="' + escapeAttr(src) + '" alt="평면도">' + shapesHtml(state.shapes) +
+               '<button type="button" class="plan-zoom-btn" data-plan-zoom="1">🔍 크게</button>' +
+               '</div>';
+    if (pickable) {
+      html += '<div class="plan-tools">' +
+              '<button type="button" class="vbtn ghost" data-plan-undo="1">되돌리기</button>' +
+              '<button type="button" class="vbtn ghost" data-plan-clear="1">모두 지우기</button>' +
+              '</div>' +
+              '<div class="plan-hint">문제가 있는 <b>범위를 드래그</b>해서 네모로 표시해주세요. ' +
+              '짧게 톡 누르면 점으로도 찍힙니다. 현재 <b>' + state.shapes.length + '곳</b>.<br>' +
+              '작게 보여서 어려우면 <b>🔍 크게</b> 를 눌러 확대한 뒤 <b>✏️ 표시</b> 로 바꾸면 크게 보면서 그릴 수 있습니다.' +
+              (state.variant !== '확장형'
+                ? '<br>이 타입은 확장형 도면이 없어 <b>기본형</b>으로 표시했습니다.' : '') +
+              '</div>';
+    } else {
+      html += '<div class="plan-hint">🔍 크게 를 누르면 도면을 확대해서 볼 수 있습니다.</div>';
+    }
+    host.innerHTML = html;
+
+    var box = host.querySelector('.plan-box');
+    var redraw = function () {
+      renderPlan(host, state, pickable, onChange);
+      if (onChange) onChange(state);
+    };
+
+    var zoomBtn = host.querySelector('[data-plan-zoom]');
+    if (zoomBtn) zoomBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      openPlanZoom(src, state, pickable, redraw);
+    });
+    if (!pickable) return;
+
+    attachRegionDrag(box, state, redraw);
+
+    var undo = host.querySelector('[data-plan-undo]');
+    if (undo) undo.onclick = function () { state.shapes.pop(); redraw(); };
+    var clr = host.querySelector('[data-plan-clear]');
+    if (clr) clr.onclick = function () { state.shapes = []; redraw(); };
+  });
+}
+
+/* ---------- 사진 표시 (구글 드라이브 링크 우회 포함) ---------- */
+/* 구글 드라이브는 이미지 직접 링크를 자주 막기 때문에, 순서대로 3가지를 시도합니다.
+   1) drive.google.com/thumbnail  2) lh3.googleusercontent.com  3) API가 직접 읽어서 전달 */
+function photoIdFrom(url) {
+  const s = String(url || '');
+  const m = s.match(/[?&]id=([\w-]{10,})/) || s.match(/\/d\/([\w-]{10,})/);
+  return m ? m[1] : '';
+}
+
+function photoImgHtml(url, compact) {
+  const id = photoIdFrom(url);
+  return `<img data-photo-id="${escapeAttr(id)}"${compact ? ' data-compact="1"' : ''}` +
+         ` src="${escapeAttr(url)}" loading="lazy" alt="사진">`;
+}
+
+function markPhotoFailed(img) {
+  const id = img.dataset.photoId;
+  const compact = img.dataset.compact === '1';
+  const box = document.createElement('div');
+  box.className = compact ? 'photo-failed sm' : 'photo-failed';
+  box.innerHTML = compact ? '사진 없음' :
+    '사진을 불러오지 못했어요' +
+    (id ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(id)}/view" target="_blank" rel="noopener">드라이브에서 열기</a>` : '');
+  if (img.parentNode) img.parentNode.replaceChild(box, img);
+}
+
+// 같은 사진을 두 번 받아오지 않도록 캐시합니다 (목록 썸네일 + 상세 사진)
+const photoCache = new Map();       // "id|thumb" -> dataUrl
+let drivePhotosBlocked = false;     // 드라이브 직접 링크가 막힌 환경인지 한 번 확인되면 이후엔 바로 API 사용
+
+// 받아온 썸네일은 브라우저에도 저장해둡니다. 다음 방문 때 바로 뜨게 하려고요.
+const PHOTO_LS_KEY = 'as_photo_cache_v1';
+const PHOTO_LS_MAX = 60;
+let photoSaveTimer = null;
+
+function loadPhotoCacheFromStorage() {
+  try {
+    const raw = localStorage.getItem(PHOTO_LS_KEY);
+    if (!raw) return;
+    const obj = JSON.parse(raw);
+    Object.keys(obj).forEach(k => photoCache.set(k, obj[k]));
+  } catch (e) {}
+}
+
+function savePhotoCacheSoon() {
+  clearTimeout(photoSaveTimer);
+  photoSaveTimer = setTimeout(() => {
+    try {
+      // 용량이 작은 목록 썸네일만 저장합니다 (원본은 저장 안 함)
+      const entries = [...photoCache.entries()].filter(([k]) => k.endsWith('|1')).slice(-PHOTO_LS_MAX);
+      localStorage.setItem(PHOTO_LS_KEY, JSON.stringify(Object.fromEntries(entries)));
+    } catch (e) {
+      try { localStorage.removeItem(PHOTO_LS_KEY); } catch (e2) {}
+    }
+  }, 800);
+}
+loadPhotoCacheFromStorage();
+
+function fetchPhotoViaApi(id, thumb) {
+  const cacheKey = id + '|' + (thumb ? '1' : '0');
+  if (photoCache.has(cacheKey)) return Promise.resolve(photoCache.get(cacheKey));
+  const params = { action: 'getPhoto', id, adminPin };
+  if (thumb) params.thumb = '1';
+  return apiGet(params).then(res => {
+    const url = (res && res.ok && res.dataUrl) ? res.dataUrl : null;
+    if (url) { photoCache.set(cacheKey, url); savePhotoCacheSoon(); }
+    return url;
+  }).catch(() => null);
+}
+
+function loadViaApi(img, id, thumb) {
+  fetchPhotoViaApi(id, thumb).then(url => {
+    if (url) img.src = url;
+    else markPhotoFailed(img);
+  });
+}
+
+function wirePhotoFallbacks(root) {
+  root.querySelectorAll('img[data-photo-id]').forEach(img => {
+    if (img.dataset.wired === '1') return;
+    img.dataset.wired = '1';
+    const id = img.dataset.photoId;
+    const thumb = img.dataset.compact === '1';
+    const cacheKey = id + '|' + (thumb ? '1' : '0');
+
+    if (id && photoCache.has(cacheKey)) { img.src = photoCache.get(cacheKey); return; }
+    // 드라이브 직접 링크가 막힌 게 이미 확인됐으면 헛되이 두 번 실패하지 않고 바로 API로
+    if (id && drivePhotosBlocked) { loadViaApi(img, id, thumb); return; }
+
+    let stage = 0;
+    img.addEventListener('error', () => {
+      if (!id) { markPhotoFailed(img); return; }
+      stage++;
+      if (stage === 1) {
+        img.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w1600';
+      } else if (stage === 2) {
+        drivePhotosBlocked = true;
+        loadViaApi(img, id, thumb);
+      } else {
+        markPhotoFailed(img);
+      }
+    });
+  });
+}
+
+/* ---------- utils ---------- */
+function escapeHtml(str) {
+  return String(str == null ? '' : str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function escapeAttr(str) { return escapeHtml(str); }
+function formatDate(v) {
+  if (!v) return '-';
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return String(v);
+  return d.getFullYear() + '.' + (d.getMonth()+1) + '.' + d.getDate();
+}
+
+document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+initUnitPickers();
+wireEditPlanPickers();
+tryAutoLogin();
+</script>
+</body>
+</html>
