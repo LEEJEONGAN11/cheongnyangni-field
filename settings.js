@@ -6,7 +6,7 @@
    붙여넣으세요. 끝이 /exec 로 끝나야 합니다.
    ───────────────────────────────────────────────────────────── */
 window.AS_CONFIG = {
-  apiUrl: 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE',
+  apiUrl: 'https://script.google.com/macros/s/AKfycby9P7HHUZwSsXpFMbWQz_lK93tmNZMWXW8opOeqTjft_yHMwpRRLDPUouuzFK2Tjgk/exec',
 
   planDir: 'images/',        // 평면도가 들어 있는 폴더
   idleLogoutMinutes: 30      // 업무지시 화면 자동 로그아웃(분). 0이면 안 함
